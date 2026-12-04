@@ -229,9 +229,10 @@ export default function CreateCustomEvent() {
                       <FormLabel className='text-sm font-bold uppercase tracking-wider text-muted-foreground'>Notes (line separated)</FormLabel>
                       <FormControl>
                         <Textarea
-                          disabled={!selectedReferences || selectedReferences.length === 0}
+                          disabled={!selectedEvent}
                           className='w-full'
-                          value={(field.value as string[])?.join('\n')}
+                          // '' rather than undefined after a reset, or the textarea keeps the old text
+                          value={(field.value as string[] | null)?.join('\n') ?? ''}
                           onChange={(e) => reactForm.setValue('notes', e.target.value.split('\n'))}
                           placeholder='Notes' />
                       </FormControl>
