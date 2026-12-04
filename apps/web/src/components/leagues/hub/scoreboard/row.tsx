@@ -24,6 +24,8 @@ interface MemberRowProps {
   selectionList?: (EnrichedCastaway | null)[];
   secondaryPick?: EnrichedCastaway | null;
   secondaryPickList?: (EnrichedCastaway | null)[];
+  /** First episode secondaries were in play for this league */
+  secondaryPickStart?: number;
   points: number;
   color: string;
   overrideHash?: string;
@@ -41,6 +43,7 @@ export default function MemberRow({
   selectionList,
   secondaryPick,
   secondaryPickList,
+  secondaryPickStart,
   points,
   color,
   doubleBelow,
@@ -134,7 +137,11 @@ export default function MemberRow({
       ))}
       <TableCell className='w-0'>
         <div className='flex gap-1 items-center justify-end'>
-          <SelectionHistory selectionList={selectionList} secondaryPickList={secondaryPickList} shotInTheDarkStatus={shotInTheDarkStatus} />
+          <SelectionHistory
+            selectionList={selectionList}
+            secondaryPickList={secondaryPickList}
+            secondaryPickStart={secondaryPickStart}
+            shotInTheDarkStatus={shotInTheDarkStatus} />
           {leagueSettings && leagueSettings.survivalCap > 0 && (
             <SurvivalStreaks
               survivalCap={leagueSettings.survivalCap}
