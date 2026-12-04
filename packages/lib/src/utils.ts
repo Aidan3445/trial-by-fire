@@ -44,6 +44,29 @@ export function findTribeCastaways(
   return Array.from(onTribe);
 }
 
+/**
+  * Castaways out of the game going into an episode: eliminated in an earlier
+  * episode and not brought back onto a tribe since (redemption)
+  * @param eliminations The eliminations for the season, indexed by episode
+  * @param tribeUpdates The tribe updates for the season
+  * @param episodeNumber The episode about to be played; Infinity for the end of the season
+  * @returns The ids of castaways who can't play in that episode
+  */
+export function eliminatedBeforeEpisode(
+  eliminations: Eliminations,
+  tribeUpdates: TribesTimeline,
+  episodeNumber: number) {
+  const out = new Set<number>();
+  const lastRecorded = Math.max(eliminations.length - 1, ...Object.keys(tribeUpdates).map(Number));
+  for (let ep = 1; ep <= Math.min(episodeNumber, lastRecorded); ep++) {
+    // A return at the start of an episode, including this one, puts them back in
+    Object.values(tribeUpdates[ep] ?? {}).flat().forEach((castawayId) => out.delete(castawayId));
+    if (ep === episodeNumber) break;
+    eliminations[ep]?.forEach((elim) => out.add(elim.castawayId));
+  }
+  return out;
+}
+
 
 export function getTribeTimeline(castawayId: number, tribesTimeline: TribesTimeline, tribes: Tribe[]) {
   return Object.entries(tribesTimeline)

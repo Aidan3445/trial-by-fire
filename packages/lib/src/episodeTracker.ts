@@ -5,7 +5,7 @@ import {
 import { BaseEventFullName, scoringEventName } from './events';
 import { defaultBasePredictionRules, defaultBaseRules, defaultShauhinModeSettings } from './leagues';
 import { isShauhinModeActive } from './scores';
-import { findTribeCastaways } from './utils';
+import { eliminatedBeforeEpisode, findTribeCastaways } from './utils';
 
 /** An event that scored points for a castaway this episode. */
 export type TrackedEvent = {
@@ -48,6 +48,7 @@ export type TrackedPrediction = {
 
 export type EpisodeTracker = {
   episodeNumber: number;
+  /** Null when the member has no survivor playing this episode: none picked, or eliminated earlier */
   pick: TrackedPick | null;
   secondary: TrackedSecondary | null;
   predictions: TrackedPrediction[];
@@ -136,11 +137,15 @@ export function trackEpisode({
 
   const sum = (events: TrackedEvent[]) => events.reduce((total, event) => total + event.points, 0);
 
-  // The castaway this member had at the episode; later swaps don't apply to it
+  // The castaway this member had at the episode; later swaps don't apply to it.
+  // A pick eliminated in an earlier episode carries forward in the timeline until
+  // the member swaps, but they have no survivor in this one.
   const picks = selectionTimelines.memberCastaways[memberId] ?? [];
   const pickId = picks[Math.min(episodeNumber, picks.length - 1)];
+  const pickPlaying = !!pickId
+    && !eliminatedBeforeEpisode(eliminations, tribesTimeline, episodeNumber).has(pickId);
   let pick: TrackedPick | null = null;
-  if (pickId) {
+  if (pickId && pickPlaying) {
     const events = castawayEvents(pickId);
     pick = { castawayId: pickId, events, points: sum(events) };
   }
