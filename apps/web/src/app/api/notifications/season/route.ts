@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { unauthorizedCronResponse } from '~/lib/qStashAuth';
 import endFinishedSeasons from '~/services/seasons/mutation/endSeason';
 import { sendNewSeasonNotifications } from '~/services/notifications/reminders/newSeason';
 
@@ -7,10 +8,8 @@ import { sendNewSeasonNotifications } from '~/services/notifications/reminders/n
   * episode finished job), then send new season notifications when they're due
   */
 export async function POST(req: Request) {
-  const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.QSTASH_CRON_SECRET_KEY}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const unauthorized = await unauthorizedCronResponse(req);
+  if (unauthorized) return unauthorized;
 
   const [ended, newSeason] = await Promise.allSettled([endFinishedSeasons(), sendNewSeasonNotifications()]);
   if (ended.status === 'rejected') console.error('Failed to end finished seasons', ended.reason);

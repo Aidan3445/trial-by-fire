@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
+import { unauthorizedCronResponse } from '~/lib/qStashAuth';
 import { scheduleUpcomingDraftNotifications } from '~/services/notifications/reminders/cron';
 
 export async function POST(req: Request) {
-  const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.QSTASH_CRON_SECRET_KEY}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const unauthorized = await unauthorizedCronResponse(req);
+  if (unauthorized) return unauthorized;
 
   try {
     const result = await scheduleUpcomingDraftNotifications();
