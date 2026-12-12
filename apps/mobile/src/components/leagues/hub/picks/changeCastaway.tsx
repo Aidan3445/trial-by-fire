@@ -5,9 +5,9 @@ import { colors } from '~/lib/colors';
 import SearchableSelect from '~/components/common/searchableSelect';
 import ColorRow from '~/components/shared/colorRow';
 import ShotInTheDark from '~/components/leagues/hub/picks/shotInTheDark';
-import { useChangeCastaway, isFinallyEliminated } from '~/hooks/leagues/mutation/useChangeCastaway';
+import { useChangeCastaway } from '~/hooks/leagues/mutation/useChangeCastaway';
+import { survivorOptions } from '~/components/leagues/hub/picks/survivorOptions';
 import Modal from '~/components/common/modal';
-import { getContrastingColor } from '@uiw/color-convert';
 import Button from '~/components/common/button';
 import EpisodeTracker from '~/components/leagues/hub/picks/episodeTracker';
 import { SnuffedIcon } from '~/components/icons/generated';
@@ -36,35 +36,7 @@ export default function ChangeCastaway() {
   // Picks are locked while an episode airs; show how this one is going instead
   if (isEpisodeAiring) return <EpisodeTracker />;
 
-  const mainPickOptions = availableCastaways.map((castaway) => {
-    const isDisabled = castaway.castawayId !== +selected && !!(castaway.pickedBy || isFinallyEliminated(castaway));
-    return {
-      value: castaway.castawayId,
-      label: castaway.fullName,
-      disabled: isDisabled,
-      renderLabel: () => (
-        <View
-          className='flex-1 flex-row items-center gap-2 rounded-md p-1'
-          style={isDisabled ? { backgroundColor: castaway.pickedBy?.color ?? colors.neutral } : undefined}>
-          {castaway.tribe && (
-            <ColorRow className='w-min' color={castaway.tribe.color}>
-              <Text
-                className='text-base font-medium'
-                style={isDisabled ? { color: getContrastingColor(castaway.pickedBy?.color ?? colors.neutral!) } : undefined}>
-                {castaway.tribe.name}
-              </Text>
-            </ColorRow>
-          )}
-          <Text
-            className='text-base'
-            style={isDisabled ? { color: getContrastingColor(castaway.pickedBy?.color ?? colors.neutral!) } : undefined}>
-            {castaway.fullName}
-            {isDisabled && castaway.pickedBy && ` (${castaway.pickedBy.displayName})`}
-          </Text>
-        </View>
-      ),
-    };
-  });
+  const mainPickOptions = survivorOptions(availableCastaways, selected ? +selected : undefined);
 
   const onSubmitMain = () => void handleSubmit();
 
