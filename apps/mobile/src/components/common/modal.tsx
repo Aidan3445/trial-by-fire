@@ -1,7 +1,14 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, Modal as RNModal, useWindowDimensions, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+  Keyboard,
+  Pressable,
+  Modal as RNModal,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -34,6 +41,8 @@ export default function Modal({
 }: ModalProps) {
   const { height } = useWindowDimensions();
   const translateY = useSharedValue(0);
+  // Negative while the keyboard is open; also fires inside RN Modals (incl. Android)
+  const { height: keyboardHeight } = useReanimatedKeyboardAnimation();
 
   useEffect(() => {
     if (isVisible) {
@@ -68,6 +77,20 @@ export default function Modal({
     },
   });
 
+  // Tapping outside the card closes the keyboard first, and only then the modal
+  const handleBackdropPress = () => {
+    if (Keyboard.isVisible()) {
+      Keyboard.dismiss();
+      return;
+    }
+    dismiss();
+  };
+
+  // Shrink the usable area to the space above the keyboard so the card re-centres there
+  const keyboardAvoidStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(-keyboardHeight.value, 0),
+  }));
+
   const modalStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
   }));
@@ -97,41 +120,46 @@ export default function Modal({
         edges={{ top: 'maximum', bottom: 'off' }}
         className='flex-1 px-2 justify-center'>
         {/* Backdrop */}
-        <Pressable className='absolute inset-0' onPress={dismiss}>
+        <Pressable className='absolute inset-0' onPress={handleBackdropPress}>
           <Animated.View
             style={[{ position: 'absolute', inset: 0, backgroundColor: 'black' }, backdropStyle]} />
         </Pressable>
 
-        <KeyboardAwareScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          keyboardShouldPersistTaps='handled'
-          showsVerticalScrollIndicator={false}
-          scrollEnabled={false}
-          automaticallyAdjustKeyboardInsets>
-          <Pressable
-            style={{ flex: 1, justifyContent: 'center' }}
-            onPress={dismiss}>
-            <Animated.View style={modalStyle}>
-              <Pressable
-                className={cn(
-                  'w-full rounded-xl border-2 border-primary/20 bg-card overflow-hidden',
-                  className
-                )}
-                onPress={(e) => e.stopPropagation()}>
-                {/* Drag handle — always captures pan gesture */}
-                <GestureDetector gesture={handlePanGesture}>
-                  <Animated.View className='items-center py-2'>
-                    <View className='w-10 h-1 rounded-full bg-muted-foreground/40' />
-                  </Animated.View>
-                </GestureDetector>
+        <Animated.View style={[{ flex: 1 }, keyboardAvoidStyle]}>
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, paddingVertical: 8 }}
+            keyboardShouldPersistTaps='handled'
+            keyboardDismissMode='on-drag'
+            showsVerticalScrollIndicator={false}
+            bounces={false}>
+            <Pressable
+              style={{ flex: 1, justifyContent: 'center' }}
+              onPress={handleBackdropPress}>
+              <Animated.View style={modalStyle}>
+                <Pressable
+                  className={cn(
+                    'w-full rounded-xl border-2 border-primary/20 bg-card overflow-hidden',
+                    className
+                  )}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    Keyboard.dismiss();
+                  }}>
+                  {/* Drag handle — always captures pan gesture */}
+                  <GestureDetector gesture={handlePanGesture}>
+                    <Animated.View className='items-center py-2'>
+                      <View className='w-10 h-1 rounded-full bg-muted-foreground/40' />
+                    </Animated.View>
+                  </GestureDetector>
 
-                <View className='px-4 pb-4'>
-                  {children}
-                </View>
-              </Pressable>
-            </Animated.View>
-          </Pressable>
-        </KeyboardAwareScrollView>
+                  <View className='px-4 pb-4'>
+                    {children}
+                  </View>
+                </Pressable>
+              </Animated.View>
+            </Pressable>
+          </ScrollView>
+        </Animated.View>
       </SafeAreaView>
     </RNModal>
   );
