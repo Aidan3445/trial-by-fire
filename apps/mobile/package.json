@@ -71,7 +71,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.62.0",
-    "react-native": "0.88.0",
+    "react-native": "0.88.1",
     "react-native-collapsible": "^1.6.2",
     "react-native-color-matrix-image-filters": "^8.0.2",
     "react-native-css-interop": "^0.2.7",
