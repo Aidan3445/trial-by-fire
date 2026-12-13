@@ -86,7 +86,11 @@ export function getTribeTimeline(castawayId: number, tribesTimeline: TribesTimel
 export function basePredictionRulesSchemaToObject(
   schema: BaseEventPredictionRulesSchema | null
 ): BaseEventPredictionRules {
-  const rules = defaultBasePredictionRules;
+  // Create a copy of the default rules to avoid mutating the original
+  const rules = Object.fromEntries(ScoringBaseEventNames.map((eventName) => {
+    const rule = defaultBasePredictionRules[eventName];
+    return [eventName, { ...rule, timing: [...rule.timing] }];
+  })) as BaseEventPredictionRules;
 
   // If no schema is provided, return the default rules
   // (all disabled with default points and timing values ready)
