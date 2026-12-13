@@ -11,7 +11,8 @@ import CastawayPopover from '~/components/shared/castaways/castawayPopover';
 import ShotInTheDarkPending from '~/components/leagues/hub/scoreboard/popover/shotInTheDarkPending';
 import SelectionHistory from '~/components/leagues/hub/scoreboard/popover/selectionHistory';
 import SurvivalStreaks from '~/components/leagues/hub/scoreboard/popover/survivalStreaks';
-import { PlaceIcon, PointsIcon } from '~/components/icons/generated';
+import { PlaceIcon } from '~/components/icons/generated';
+import PointsTotal from '~/components/shared/pointsTotal';
 import { rankBadgeColor } from '~/lib/scores';
 import { focusSecondaryPick, useSecondaryPick } from '~/hooks/leagues/enrich/useSecondaryPick';
 
@@ -56,9 +57,6 @@ export default function MemberRow({
 
   const isTopThree = place <= 3;
 
-  const wholePoints = Math.floor(points);
-  const isHalfPoint = points - wholePoints > 0;
-
   return (
     <TableRow className={cn('hover:bg-primary/5 transition-colors', doubleBelow && 'border-double border-b-3')}>
       <TableCell className='px-3 py-3 w-0 text-left'>
@@ -78,16 +76,7 @@ export default function MemberRow({
         </div>
       </TableCell>
       <TableCell>
-        <div className='flex justify-center items-center pl-1'>
-          <h3 className='leading-none font-black text-lg tabular-nums text-primary'>{wholePoints}</h3>
-          {isHalfPoint &&
-            <div className='flex flex-col divide-y-2 divide-primary'>
-              <h2 className='leading-none font-black text-xs tabular-nums text-primary'>1</h2>
-              <h2 className='leading-none font-black text-xs tabular-nums text-primary'>2</h2>
-            </div>
-          }
-          <PointsIcon className='inline w-4 h-4 fill-secondary -mt-0.5 mr-auto' />
-        </div>
+        <PointsTotal points={points} className='justify-center pl-1' iconClassName='fill-secondary mr-auto' />
       </TableCell>
       <TableCell className='text-nowrap px-3 py-3 w-0'>
         <div className='flex items-center gap-2'>
