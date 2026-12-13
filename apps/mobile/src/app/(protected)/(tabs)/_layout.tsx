@@ -4,6 +4,7 @@ import { Animated, type ColorValue, Image, Platform, Text } from 'react-native';
 import LoadingScreen from '~/components/auth/loadingScreen';
 import { LeaguesIcon, PlaygroundIcon, SeasonsIcon, UserIcon } from '~/components/icons/generated';
 import { useNotificationRouting } from '~/hooks/routing/useNotificationRouting';
+import { useFinaleReviewPrompt } from '~/hooks/user/useFinaleReviewPrompt';
 import useFadeLoading from '~/hooks/ui/useFadeLoading';
 import { useLeagues } from '~/hooks/user/useLeagues';
 import { colors } from '~/lib/colors';
@@ -40,6 +41,11 @@ function NotificationRouting() {
   return null;
 }
 
+function FinaleReviewPrompt() {
+  useFinaleReviewPrompt();
+  return null;
+}
+
 export default function TabLayout() {
   const pathname = usePathname();
   const router = useRouter();
@@ -53,6 +59,7 @@ export default function TabLayout() {
   return (
     <LiveScoringProvider>
       <NotificationRouting />
+      <FinaleReviewPrompt />
       <Tabs
         screenOptions={{
           lazy: false,
