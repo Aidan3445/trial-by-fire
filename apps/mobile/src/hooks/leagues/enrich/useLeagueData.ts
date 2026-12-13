@@ -72,12 +72,13 @@ export function useLeagueData(overrideHash?: string) {
         scores: { Castaway: {}, Tribe: {}, Member: {} },
         currentStreaks: {},
         streaks: {},
+        pointSources: {},
         sortedMemberScores: [],
         loggedInIndex: -1,
       };
     }
 
-    const { scores, currentStreaks, streaks } = compileScores(
+    const { scores, currentStreaks, streaks, pointSources } = compileScores(
       seasonData.baseEvents,
       seasonData.eliminations,
       seasonData.tribesTimeline,
@@ -109,6 +110,7 @@ export function useLeagueData(overrideHash?: string) {
       scores,
       currentStreaks,
       streaks,
+      pointSources,
       sortedMemberScores,
       loggedInIndex,
     };
