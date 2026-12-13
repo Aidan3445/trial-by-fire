@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { useTabsCarousel } from '~/hooks/ui/useTabsCarousel';
 import { cn } from '~/lib/utils';
+import { TAB_LABEL_MAX_SCALE } from '~/components/common/tabs';
 import { PointsIcon } from '~/components/icons/generated';
 import { type SeasonsDataQuery } from '~/types/seasons';
 import { type BaseEventRules } from '~/types/leagues';
@@ -153,6 +154,7 @@ export default function PlaygroundScores({
           activeTab === tab ? 'bg-primary' : 'bg-transparent'
         )}>
         <Text
+          maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
           className={cn(
             'text-sm font-bold uppercase tracking-wider transition-colors',
             activeTab === tab ? 'text-white' : 'text-muted-foreground'

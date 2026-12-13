@@ -22,34 +22,37 @@ export function useLiveScoringSession(episodeId?: number) {
     enabled: !!episodeId,
   });
 
-  const setOptedIn = (optedIn: boolean) => {
-    if (!episodeId) return;
-    void (async () => {
-      setIsUpdating(true);
-      try {
-        const send = optedIn ? postData : deleteData;
-        const res = await send('/api/notifications/liveScoring', {
-          body: { episodeId },
-        });
-        if (!res.ok) {
-          const err = await res.json();
-          Alert.alert('Error', err.message || `Failed to turn ${optedIn ? 'on' : 'off'} live scoring`);
-          return;
-        }
-        await queryClient.invalidateQueries({ queryKey: ['liveScoringSession', episodeId] });
-      } catch (error) {
-        console.error('Error updating live scoring:', error);
-        Alert.alert('Error', 'Something went wrong');
-      } finally {
-        setIsUpdating(false);
+  /** Resolves true once the change is saved; failures are shown to the user */
+  const setOptedIn = async (optedIn: boolean, id = episodeId) => {
+    if (!id) return false;
+    setIsUpdating(true);
+    try {
+      const send = optedIn ? postData : deleteData;
+      const res = await send('/api/notifications/liveScoring', {
+        body: { episodeId: id },
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        Alert.alert('Error', err.message || `Failed to turn ${optedIn ? 'on' : 'off'} live scoring`);
+        return false;
       }
-    })();
+      await queryClient.invalidateQueries({ queryKey: ['liveScoringSession', id] });
+      return true;
+    } catch (error) {
+      console.error('Error updating live scoring:', error);
+      Alert.alert('Error', 'Something went wrong');
+      return false;
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   return {
     isOptedIn,
-    optIn: () => setOptedIn(true),
-    optOut: () => setOptedIn(false),
+    optIn: () => void setOptedIn(true),
+    optOut: () => void setOptedIn(false),
+    /** Turn alerts on for a given episode, not just the one this hook watches */
+    optInTo: (id: number) => setOptedIn(true, id),
     isUpdating,
   };
 }

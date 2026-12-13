@@ -8,7 +8,7 @@ import {
   clearPendingDeepLink,
 } from '~/lib/routing';
 import { useLeagues } from '~/hooks/user/useLeagues';
-import { type NotificationData } from '~/types/notifications';
+import { LiveScoringOptInActions, type NotificationData } from '~/types/notifications';
 import { useLiveScoring } from '~/context/liveScoringContext';
 import { LIVE_EVENTS_ENABLED } from '~/lib/features';
 
@@ -33,8 +33,9 @@ export function useNotificationRouting() {
   const inProtectedGroup = segments[0] === '(protected)';
   const inTabsGroup = segments[1] === '(tabs)';
 
-  const { openPrompt } = useLiveScoring();
+  const { openPrompt, turnOn } = useLiveScoring();
   const openPromptRef = useRef(openPrompt);
+  const turnOnRef = useRef(turnOn);
 
   // Keep refs in sync
   useEffect(() => {
@@ -43,7 +44,8 @@ export function useNotificationRouting() {
 
   useEffect(() => {
     openPromptRef.current = openPrompt;
-  }, [openPrompt]);
+    turnOnRef.current = turnOn;
+  }, [openPrompt, turnOn]);
 
   // Cold start: handle notification that launched the app
   useEffect(() => {
@@ -60,11 +62,13 @@ export function useNotificationRouting() {
       if (!data?.type) return;
 
       lastHandledId = notifId;
+      const action = response.actionIdentifier;
+      if (isDeclined(action)) return;
 
       if (!isSignedIn) {
         setPendingDeepLink({
           path: 'notification',
-          params: { data: JSON.stringify(data) },
+          params: { data: JSON.stringify(data), action },
         });
         return;
       }
@@ -72,7 +76,7 @@ export function useNotificationRouting() {
       router.replace('/(protected)/(tabs)');
       // eslint-disable-next-line no-undef
       setTimeout(() => {
-        void routeNotification(data);
+        void routeNotification(data, action);
       }, 150);
     };
 
@@ -95,7 +99,7 @@ export function useNotificationRouting() {
       const data = JSON.parse(pending.params.data) as NotificationData;
       // eslint-disable-next-line no-undef
       setTimeout(() => {
-        void routeNotification(data);
+        void routeNotification(data, pending.params.action);
       }, 150);
     } catch {
       console.error('Failed to parse pending notification data');
@@ -115,7 +119,9 @@ export function useNotificationRouting() {
       if (!isSignedIn || !data?.type) return;
 
       lastHandledId = notifId;
-      void routeNotification(data);
+      // Declining answers from the notification, so it changes nothing here
+      if (isDeclined(response.actionIdentifier)) return;
+      void routeNotification(data, response.actionIdentifier);
     });
 
     return () => subscription.remove();
@@ -133,7 +139,12 @@ export function useNotificationRouting() {
     router.navigate('/(protected)/(tabs)/leagues');
   }
 
-  async function routeNotification(data: NotificationData) {
+  /**
+    * Go where a tapped notification points
+    * @param data The notification's data
+    * @param action The button pressed, if one was rather than the notification itself
+    */
+  async function routeNotification(data: NotificationData, action?: string) {
     if (!data?.type) return;
 
     switch (data.type) {
@@ -187,8 +198,11 @@ export function useNotificationRouting() {
         break;
 
       case 'live_scoring_optin':
-        // Ask rather than opt in silently; the answer can be changed from the header bell
-        if (data.episodeId) openPromptRef.current(data.episodeId);
+        if (!data.episodeId) break;
+        // The notification's button already answered; a plain tap asks first.
+        // Either way the answer can be changed from the header bell.
+        if (action === LiveScoringOptInActions.TurnOn) turnOnRef.current(data.episodeId);
+        else openPromptRef.current(data.episodeId);
         break;
       case 'live_event':
         await handleLiveScoringTap(data);
@@ -238,4 +252,9 @@ export function useNotificationRouting() {
       navigateToLeagues();
     }
   }
+}
+
+/** The live scoring prompt's "No Thanks" button, which only dismisses */
+function isDeclined(action?: string) {
+  return action === LiveScoringOptInActions.Decline;
 }

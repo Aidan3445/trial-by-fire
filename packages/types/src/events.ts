@@ -251,6 +251,22 @@ export type MakePrediction = {
   */
 export type Scores = Record<ReferenceType | 'Member', Record<number, number[]>>;
 /**
+  * Where a member's points came from: a base or custom event by name, predictions,
+  * Shauhin mode bets (won and lost), their secondary pick, or survival streaks
+  */
+export type PointSource =
+  | `base:${ScoringBaseEventName}`
+  | `custom:${string}`
+  | 'basePrediction'
+  | 'customPrediction'
+  | 'bet'
+  | 'secondaryPick'
+  | 'survivalStreak';
+/**
+  * Record<memberId, season points by source>; a member's sources add up to their score
+  */
+export type PointSources = Record<number, Partial<Record<PointSource, number>>>;
+/**
   * Record<memberId, streakCount>
   */
 export type Streaks = Record<number, number>;

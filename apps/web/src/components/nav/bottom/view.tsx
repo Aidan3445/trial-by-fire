@@ -8,10 +8,11 @@ export default function BottomNav() {
   return (
     <div className='fixed bottom-0 left-0 right-0 bg-sidebar shadow-md z-50 md:hidden h-(--navbar-height)'>
       <span className='flex items-center justify-evenly h-full'>
+        {/* Same order as the app's tab bar */}
         <BottomNavLink href='/' icon={TorchIcon} />
+        <BottomNavLink href='/leagues' icon={LeaguesIcon} pathnameMatch='/leagues' />
         <BottomNavLink href='/seasons' icon={SeasonsIcon} />
         <BottomNavLink href='/playground' icon={PlaygroundIcon} />
-        <BottomNavLink href='/leagues' icon={LeaguesIcon} pathnameMatch='/leagues' />
         <BottomNavUser />
       </span>
     </div>

@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { cn } from '~/lib/utils';
 import type { LeagueMember } from '~/types/leagueMembers';
 import { PointsIcon } from '~/components/icons/generated';
+import PointsValue from '~/components/shared/pointsValue';
 
 interface TierProps {
   member?: LeagueMember;
@@ -41,9 +42,10 @@ export default function Tier({ member, points, place, className }: TierProps) {
   return (
     <View className='flex-1 flex-col items-center justify-end gap-1 h-full'>
       {/* Name */}
-      <View className='rounded bg-econdary/80 px-2 py-1 items-center justify-center h-min'>
+      {/* No fixed line height: it doesn't shrink with long names, which pushes the text off center */}
+      <View className='rounded bg-secondary/80 px-2 py-0.5 items-center justify-center'>
         <Text
-          className='text-base font-black uppercase tracking-tight text-foreground text-center leading-none'
+          className='text-base font-black uppercase tracking-tight text-foreground text-center'
           numberOfLines={1}
           adjustsFontSizeToFit>
           {member.displayName}
@@ -59,8 +61,12 @@ export default function Tier({ member, points, place, className }: TierProps) {
         style={{ borderColor: colors.border, borderWidth: 2, borderRadius: 4 }}>
         <View className={cn('w-24 items-center', placeHeights[place], className)}>
           <View className='flex-row items-center'>
-            <PointsIcon size={20} color='#000' />
-            <Text allowFontScaling={false} className='text-2xl font-black text-black'>{points}</Text>
+            <PointsIcon allowFontScaling={false} size={20} color='#000' />
+            <PointsValue
+              points={points}
+              className='text-2xl font-black text-black'
+              fractionClassName='text-xs leading-3 font-black text-black border-black'
+              fractionWrapperClassName='ml-px' />
           </View>
         </View>
       </LinearGradient>

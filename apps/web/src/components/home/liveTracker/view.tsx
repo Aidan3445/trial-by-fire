@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader } from '~/components/common/card';
 import { PointsIcon } from '~/components/icons/generated';
+import PickSurvivor from '~/components/leagues/hub/picks/changeSurvivor/pickSurvivor';
 import { useEpisodeTracker } from '~/hooks/leagues/enrich/useEpisodeTracker';
 import { useLeagues } from '~/hooks/user/useLeagues';
 import { cn } from '~/lib/utils';
@@ -48,14 +49,19 @@ function LiveLeagueRow({ league, onLive }: { league: League; onLive: (_hash: str
     total + (prediction.status === 'hit' ? prediction.points : 0) + prediction.betResult, 0);
 
   return (
-    <Link
-      href={`/leagues/${league.hash}`}
-      className='flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border-2 border-primary/20 bg-primary/5 p-2 hover:bg-primary/10 hover:border-primary/30 transition-all'>
+    // The link covers the row so the pick button can sit above it rather than inside it
+    <div className='relative flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border-2 border-primary/20 bg-primary/5 p-2 hover:bg-primary/10 hover:border-primary/30 transition-all'>
+      <Link href={`/leagues/${league.hash}`} aria-label={league.name} className='absolute inset-0 rounded-lg' />
       <span className='font-black text-lg leading-tight truncate min-w-0 flex-1 basis-40'>{league.name}</span>
       <span className='flex flex-wrap items-center gap-1.5'>
-        <Chip label={tracker.pick ? shortName(tracker.pick.castawayId) : 'No pick'}>
-          <Points value={tracker.pick?.points ?? 0} />
-        </Chip>
+        {tracker.pick ? (
+          <Chip label={shortName(tracker.pick.castawayId)}>
+            <Points value={tracker.pick.points} />
+          </Chip>
+        ) : (
+          // Without a survivor this episode: a way to pick one if any are left, otherwise nothing
+          <PickSurvivor overrideHash={league.hash} className='relative z-10 px-2 py-0.5 text-sm' />
+        )}
         {tracker.secondary && (
           <Chip label={`${shortName(tracker.secondary.castawayId)} ×${tracker.secondary.multiplier}`}>
             <Points value={tracker.secondary.points} />
@@ -68,7 +74,7 @@ function LiveLeagueRow({ league, onLive }: { league: League; onLive: (_hash: str
         )}
       </span>
       <Points value={tracker.total} className='text-xl ml-auto' />
-    </Link>
+    </div>
   );
 }
 

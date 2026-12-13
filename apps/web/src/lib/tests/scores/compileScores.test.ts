@@ -1,10 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { compileScores } from '~/lib/scores';
+import { compileScores as compileScoresUnchecked } from '~/lib/scores';
 import { defaultBaseRules, defaultBasePredictionRules } from '~/lib/leagues';
 import type { Events, Eliminations, Predictions, EventWithReferences, CustomEvents } from '~/types/events';
 import type { SelectionTimelines, LeagueRules } from '~/types/leagues';
 import type { KeyEpisodes } from '~/types/episodes';
 import { type TribesTimeline } from '~/types/tribes';
+
+/**
+  * compileScores, checking on every call that each member's point sources
+  * add up to their final score, so the podium filters match the scoreboard
+  */
+function compileScores(...args: Parameters<typeof compileScoresUnchecked>) {
+  const result = compileScoresUnchecked(...args);
+  for (const [memberId, scores] of Object.entries(result.scores.Member)) {
+    const sourced = Object.values(result.pointSources[Number(memberId)] ?? {})
+      .reduce<number>((total, points) => total + (points ?? 0), 0);
+    expect(sourced).toBeCloseTo(scores.at(-1) ?? 0);
+  }
+  return result;
+}
 
 describe('compileScores', () => {
   const basicTribesTimeline: TribesTimeline = {

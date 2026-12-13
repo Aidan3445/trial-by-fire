@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compileScores, trackEpisode } from '~/lib/scores';
+import { compileScores, eliminatedBeforeEpisode, trackEpisode } from '~/lib/scores';
 import { defaultBaseRules, defaultBasePredictionRules } from '~/lib/leagues';
 import type { Events, Eliminations, EventWithReferences, Predictions, Prediction } from '~/types/events';
 import type { LeagueRules, SelectionTimelines } from '~/types/leagues';
@@ -126,5 +126,56 @@ describe('trackEpisode', () => {
       selectionTimelines, { events: [], predictions: [] }, basePredictions, rules, 0);
     const member = scores.Member[7]!;
     expect(tracker.points).toBe(member[4]! - member[3]!);
+  });
+});
+
+describe('trackEpisode with an eliminated pick', () => {
+  const tribesTimeline: TribesTimeline = { 1: { 3: [1, 2, 3] } };
+  const keyEpisodes: KeyEpisodes = { previousEpisode: null, nextEpisode: null, mergeEpisode: null };
+  // Castaway 1 goes home in episode 2 and member 7 never swaps
+  const eliminations: Eliminations = [[], [], [{ eventId: 1, castawayId: 1 }], [], []];
+  const selectionTimelines: SelectionTimelines = {
+    memberCastaways: { 7: [null, 1] },
+    castawayMembers: { 1: [null, 7] },
+  };
+  const track = (episodeNumber: number, timeline: TribesTimeline = tribesTimeline) => trackEpisode({
+    memberId: 7,
+    episodeNumber,
+    baseEvents: {},
+    eliminations,
+    tribesTimeline: timeline,
+    keyEpisodes,
+    selectionTimelines,
+    rules: null,
+  });
+
+  it('keeps the pick for the episode they were eliminated in', () => {
+    expect(track(2).pick?.castawayId).toBe(1);
+  });
+
+  it('has no pick in later episodes', () => {
+    expect(track(3).pick).toBeNull();
+    expect(track(4).pick).toBeNull();
+  });
+
+  it('has the pick again once they return', () => {
+    expect(track(4, { ...tribesTimeline, 4: { 3: [1] } }).pick?.castawayId).toBe(1);
+  });
+});
+
+describe('eliminatedBeforeEpisode', () => {
+  const eliminations: Eliminations = [[], [{ eventId: 1, castawayId: 1 }], [{ eventId: 2, castawayId: 2 }]];
+
+  it('counts eliminations from earlier episodes only', () => {
+    expect([...eliminatedBeforeEpisode(eliminations, {}, 2)]).toEqual([1]);
+    expect([...eliminatedBeforeEpisode(eliminations, {}, 3)]).toEqual([1, 2]);
+  });
+
+  it('handles the end of the season', () => {
+    expect([...eliminatedBeforeEpisode(eliminations, {}, Infinity)]).toEqual([1, 2]);
+  });
+
+  it('lets a returning castaway back in', () => {
+    expect([...eliminatedBeforeEpisode(eliminations, { 3: { 9: [1] } }, 3)]).toEqual([2]);
   });
 });
