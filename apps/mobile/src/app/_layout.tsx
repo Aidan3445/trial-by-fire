@@ -1,9 +1,11 @@
 import '~/global.css';
 import { Slot, useRouter, useSegments } from 'expo-router';
-import { ClerkLoaded, ClerkProvider, useAuth } from '@clerk/expo';
+import { ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
+import { resourceCache } from '@clerk/expo/resource-cache';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
 import LoadingScreen from '~/components/auth/loadingScreen';
 import { useDeepLinkHandler } from '~/hooks/routing/useDeepLinkHandler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -40,8 +42,24 @@ function InitialLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSignedIn, isLoaded, segments]);
 
+  // Clerk normally loads from its cache, even offline, so a long wait means it can't get through
+  const [slowToLoad, setSlowToLoad] = useState(false);
+  useEffect(() => {
+    if (isLoaded) return;
+    const timer = setTimeout(() => setSlowToLoad(true), 8000);
+    return () => clearTimeout(timer);
+  }, [isLoaded]);
+
   if (!isLoaded) {
-    return <LoadingScreen noBounce />;
+    return (
+      <LoadingScreen noBounce>
+        {slowToLoad && (
+          <Text className='text-center text-base text-muted-foreground'>
+            Having trouble connecting. Check your connection; we&apos;ll keep trying.
+          </Text>
+        )}
+      </LoadingScreen>
+    );
   }
 
   return <Slot />;
@@ -55,13 +73,14 @@ export default function RootLayout() {
     <ClerkProvider
       publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
       tokenCache={tokenCache}
+      // Restores the last session offline instead of waiting on Clerk's servers
+      __experimental_resourceCache={resourceCache}
       telemetry={false}>
-      <ClerkLoaded>
-        <KeyboardProvider>
-          <InitialLayout />
-          <UpdateGate />
-        </KeyboardProvider>
-      </ClerkLoaded>
+      {/* InitialLayout shows the loading screen until Clerk is ready */}
+      <KeyboardProvider>
+        <InitialLayout />
+        <UpdateGate />
+      </KeyboardProvider>
     </ClerkProvider>
   );
 }
