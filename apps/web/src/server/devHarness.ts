@@ -85,8 +85,9 @@ const MINUTE = 60 * 1000;
 const WEEK = 7 * 24 * 60 * MINUTE;
 
 function overrideEpisodes(config: EpisodeOverrideConfig, episodes: Episode[]): Episode[] {
-  // No next episode simulates a season with no episodes yet
-  if (config.nextEpisodeId === null) return [];
+  // No previous or next episode simulates a season with no episodes yet. No next episode
+  // after a previous one is the finale having aired
+  if (config.nextEpisodeId === null && config.previousEpisodeId === null) return [];
 
   const previousEp = episodes.find((ep) => ep.episodeId === config.previousEpisodeId) ?? null;
   const nextEp = episodes.find((ep) => ep.episodeId === config.nextEpisodeId) ?? null;

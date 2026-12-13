@@ -130,9 +130,12 @@ export function useDevEpisodeOverride() {
     if (!episodes || episodes.length === 0 || watchNext === undefined) return;
 
     if (watchNext === null) {
-      // Next is null: Clear all
-      form.setValue('previousEpisodeId', null);
-      form.setValue('mergeEpisodeId', null);
+      // No next episode after the last one is the finale having aired, so keep it. Otherwise it
+      // means a season with no episodes yet, so clear the previous one. The merge episode stays:
+      // with no episodes it does nothing, and clearing it here would undo the season's auto-filled merge
+      const prevEp = episodes.find(ep => ep.episodeId === form.getValues('previousEpisodeId'));
+      const finaleAired = !!prevEp && !episodes.some(ep => ep.episodeNumber > prevEp.episodeNumber);
+      if (!finaleAired) form.setValue('previousEpisodeId', null);
     } else {
       const nextEp = episodes.find(ep => ep.episodeId === watchNext);
       if (!nextEp) return;
