@@ -1,5 +1,6 @@
 'use client';
 import { PointsIcon } from '~/components/icons/generated';
+import PointsValue from '~/components/shared/pointsValue';
 import { cn } from '~/lib/utils';
 import { type LeagueMember } from '~/types/leagueMembers';
 
@@ -18,7 +19,7 @@ export default function Tier({ member, points, place, className }: TierProps) {
   const hasNoSpaces = !member.displayName.includes(' ');
 
   return (
-    <div className='flex flex-col gap-1 items-center justify-end max-w-80 w-full h-[90%]'>
+    <div className='flex flex-col gap-1 items-center justify-end max-w-80 w-full h-full'>
       {/* Absolutely positioned name that can overflow */}
       <h3 className={cn(
         'h-fit bg-secondary/80 rounded bottom-full text-pretty z-10 px-2 shadow-md',
@@ -39,7 +40,10 @@ export default function Tier({ member, points, place, className }: TierProps) {
       )}>
         <p className='text-3xl font-bold text-black flex items-center pb-4'>
           <PointsIcon className='w-6 h-6 shrink-0 fill-black' />
-          {points}
+          <PointsValue
+            points={points}
+            className='text-3xl font-bold text-black'
+            fractionClassName='text-sm font-bold text-black border-black' />
         </p>
       </div>
     </div>
