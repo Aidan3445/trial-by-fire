@@ -1,7 +1,7 @@
 import { View, Text, ScrollView } from 'react-native';
 import { Circle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '~/components/common/tabs';
+import { Tabs, TabsList, TabsTrigger, TabsContent, TAB_LABEL_MAX_SCALE } from '~/components/common/tabs';
 import { useLeagueMembers } from '~/hooks/leagues/query/useLeagueMembers';
 import { useLeagueSettings } from '~/hooks/leagues/query/useLeagueSettings';
 import { usePendingMembers } from '~/hooks/leagues/query/usePendingMembers';
@@ -52,6 +52,7 @@ export default function ManageMembers() {
             disabled={!leagueSettings?.isProtected}>
             <View className='flex-row items-center gap-1'>
               <Text
+                maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
                 className={cn(
                   'text-xs font-bold uppercase tracking-wider',
                   tab === 'pending' ? 'text-white' : 'text-black'

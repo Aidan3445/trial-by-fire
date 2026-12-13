@@ -1,6 +1,6 @@
 'use client';
 import { Tabs, usePathname, useRouter } from 'expo-router';
-import { Animated, Image, Platform } from 'react-native';
+import { Animated, type ColorValue, Image, Platform, Text } from 'react-native';
 import LoadingScreen from '~/components/auth/loadingScreen';
 import { LeaguesIcon, PlaygroundIcon, SeasonsIcon, UserIcon } from '~/components/icons/generated';
 import { useNotificationRouting } from '~/hooks/routing/useNotificationRouting';
@@ -9,8 +9,30 @@ import { useLeagues } from '~/hooks/user/useLeagues';
 import { colors } from '~/lib/colors';
 import { LiveScoringProvider } from '~/context/liveScoringContext';
 import ConnectionIndicator from '~/components/sys/connectionIndicator';
+import { TAB_LABEL_MAX_SCALE } from '~/components/common/tabs';
 
 const HomeImage = require('~/assets/LogoTorch.png');
+
+/**
+ * The tab bar's own label can't cap text scaling, so this stands in for it with the same look:
+ * one line, centered, medium weight
+ */
+function TabLabel({ color, children }: { color?: ColorValue; children: string }) {
+  return (
+    <Text
+      numberOfLines={1}
+      maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
+      style={{
+        color,
+        fontSize: 12,
+        textAlign: 'center',
+        fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
+        fontWeight: Platform.OS === 'ios' ? '500' : 'normal',
+      }}>
+      {children}
+    </Text>
+  );
+}
 
 // Notification taps can open the live scoring prompt, so route them inside its provider
 function NotificationRouting() {
@@ -44,7 +66,7 @@ export default function TabLayout() {
             paddingTop: Platform.OS === 'android' ? 4 : 0,
             shadowColor: 'transparent',
           },
-          tabBarLabelStyle: { fontSize: 12 },
+          tabBarLabel: ({ color, children }) => <TabLabel color={color}>{children}</TabLabel>,
           tabBarAllowFontScaling: false,
         }}>
         <Tabs.Screen
@@ -76,10 +98,9 @@ export default function TabLayout() {
             tabBarIcon: ({ color }) => (
               <LeaguesIcon color={isLeaguesPath ? colors!.primary : color as string} size={32} allowFontScaling={false} />
             ),
-            tabBarLabelStyle: {
-              fontSize: 12,
-              color: isLeaguesPath ? colors!.primary : colors!.secondary,
-            }
+            tabBarLabel: ({ children }) => (
+              <TabLabel color={isLeaguesPath ? colors!.primary : colors!.secondary}>{children}</TabLabel>
+            ),
           }} />
         <Tabs.Screen
           name='seasons'

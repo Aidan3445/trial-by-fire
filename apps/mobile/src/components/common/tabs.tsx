@@ -8,6 +8,9 @@ type TabsContextValue = {
   onValueChange: (_value: string) => void;
 };
 
+/** Tab labels grow with the system text size, but only this far, so tab bars keep their shape */
+export const TAB_LABEL_MAX_SCALE = 1.2;
+
 const TabsContext = React.createContext<TabsContextValue | null>(null);
 
 const useTabsContext = () => {
@@ -95,7 +98,7 @@ const TabsTrigger = React.forwardRef<ViewInstance, TabsTriggerProps>(
         )}
         {...props}>
         <Text
-          allowFontScaling={false}
+          maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
           className={cn(
             'text-xs font-bold uppercase tracking-wider',
             isActive ? 'text-white' : 'text-black'
