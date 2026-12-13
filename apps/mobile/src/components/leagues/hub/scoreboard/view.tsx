@@ -49,7 +49,7 @@ export default function Scoreboard({ overrideHash, maxRows, className }: Scorebo
           </Text>
         </View>
         <View className='w-12 -ml-2 items-center justify-center'>
-          <PointsIcon size={12} color='black' />
+          <PointsIcon allowFontScaling={false} size={12} color='black' />
         </View>
         <View className='flex-1 justify-center pl-1'>
           <Text
