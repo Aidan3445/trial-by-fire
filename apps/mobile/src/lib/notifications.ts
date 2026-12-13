@@ -4,7 +4,24 @@ import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { LIVE_SCORING_OPTIN_CATEGORY, LiveScoringOptInActions } from '~/types/notifications';
+
 const TOKEN_STORAGE_KEY = 'expo_push_token';
+
+// Buttons on the "episode starting" push. Turning alerts on opens the app to do it;
+// declining needs nothing, so it doesn't.
+void Notifications.setNotificationCategoryAsync(LIVE_SCORING_OPTIN_CATEGORY, [
+  {
+    identifier: LiveScoringOptInActions.TurnOn,
+    buttonTitle: 'Turn On Live Scoring',
+    options: { opensAppToForeground: true },
+  },
+  {
+    identifier: LiveScoringOptInActions.Decline,
+    buttonTitle: 'No Thanks',
+    options: { opensAppToForeground: false },
+  },
+]).catch((error) => console.warn('Failed to register live scoring notification buttons', error));
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({

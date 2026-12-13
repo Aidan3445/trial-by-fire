@@ -18,6 +18,8 @@ export type PushMessage = {
   body: string;
   data?: Record<string, unknown>;
   collapseId?: string;
+  /** A category the app registered, which gives the notification its action buttons */
+  categoryId?: string;
 }
 
 export type ExpoPushMessage = {
@@ -27,7 +29,17 @@ export type ExpoPushMessage = {
   sound: 'default';
   data?: Record<string, unknown>;
   collapseId?: string;
+  categoryId?: string;
 }
+
+/** The "episode starting" push's category, with buttons to turn live scoring on or decline */
+export const LIVE_SCORING_OPTIN_CATEGORY = 'live_scoring_optin';
+export const LiveScoringOptInActions = {
+  /** Opens the app and turns alerts on, skipping the prompt */
+  TurnOn: 'live_scoring_turn_on',
+  /** Dismisses without opening the app */
+  Decline: 'live_scoring_decline',
+} as const;
 
 export type NotificationType =
   | 'reminder_midweek'

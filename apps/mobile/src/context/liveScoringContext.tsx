@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Alert, Text, View } from 'react-native';
 import { Bell, BellOff } from 'lucide-react-native';
 import Modal from '~/components/common/modal';
 import Button from '~/components/common/button';
@@ -14,12 +14,15 @@ type LiveScoringContextValue = {
   isOptedIn: boolean;
   /** Ask whether to turn live scoring alerts on or off, for the airing episode or a given one */
   openPrompt: (_episodeId?: number) => void;
+  /** Turn alerts on for an episode without asking, then confirm */
+  turnOn: (_episodeId: number) => void;
 };
 
 const LiveScoringContext = createContext<LiveScoringContextValue>({
   isLive: false,
   isOptedIn: false,
   openPrompt: () => undefined,
+  turnOn: () => undefined,
 });
 
 /**
@@ -36,14 +39,26 @@ export function LiveScoringProvider({ children }: { children: ReactNode }) {
 
   // A notification can name an episode before the airing one has loaded
   const episodeId = promptEpisodeId ?? airingEpisode?.episodeId;
-  const { isOptedIn, optIn, optOut, isUpdating } = useLiveScoringSession(episodeId);
+  const { isOptedIn, optIn, optOut, optInTo, isUpdating } = useLiveScoringSession(episodeId);
 
   const openPrompt = useCallback((id?: number) => {
     setPromptEpisodeId(id ?? airingEpisode?.episodeId ?? null);
   }, [airingEpisode?.episodeId]);
   const close = () => setPromptEpisodeId(null);
 
-  const value = useMemo(() => ({ isLive, isOptedIn, openPrompt }), [isLive, isOptedIn, openPrompt]);
+  // From the notification's "Turn On" button, which already answered the prompt
+  const optInToRef = useRef(optInTo);
+  optInToRef.current = optInTo;
+  const turnOn = useCallback((id: number) => {
+    void optInToRef.current(id).then((saved) => {
+      if (saved) Alert.alert('Live Scoring Alerts On', 'You\'ll get alerts as this episode is scored.');
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({ isLive, isOptedIn, openPrompt, turnOn }),
+    [isLive, isOptedIn, openPrompt, turnOn]
+  );
 
   return (
     <LiveScoringContext.Provider value={value}>
