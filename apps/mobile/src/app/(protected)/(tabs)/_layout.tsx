@@ -8,6 +8,7 @@ import useFadeLoading from '~/hooks/ui/useFadeLoading';
 import { useLeagues } from '~/hooks/user/useLeagues';
 import { colors } from '~/lib/colors';
 import { LiveScoringProvider } from '~/context/liveScoringContext';
+import ConnectionIndicator from '~/components/sys/connectionIndicator';
 
 const HomeImage = require('~/assets/LogoTorch.png');
 
@@ -105,6 +106,8 @@ export default function TabLayout() {
             ),
           }} />
       </Tabs>
+
+      <ConnectionIndicator />
 
       {showLoading && (
         <Animated.View
