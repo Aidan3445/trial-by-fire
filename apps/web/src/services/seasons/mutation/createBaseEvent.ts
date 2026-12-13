@@ -88,7 +88,7 @@ export default async function createBaseEventLogic(
   if (result.autoEventEpisodeId) await revalidateAutoEvents(result.autoEventEpisodeId);
 
   // Send live scoring notification outside transaction
-  void sendBaseEventNotification(result.baseEvent);
+  void sendBaseEventNotification(result.baseEvent, result.newEventId);
 
   return { newEventId: result.newEventId };
 }

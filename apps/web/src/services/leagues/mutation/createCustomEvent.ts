@@ -62,7 +62,7 @@ export default async function createCustomEventLogic(
   });
 
   // Sending notification outside of transaction
-  void sendCustomEventNotification(customEvent, result.rule.eventName, auth.leagueId);
+  void sendCustomEventNotification(customEvent, result.rule.eventName, auth.leagueId, result.newEventId);
 
   return { newEventId: result.newEventId };
 }
