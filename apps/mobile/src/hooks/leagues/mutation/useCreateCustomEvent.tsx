@@ -14,8 +14,7 @@ import {
   type EventWithReferences,
 } from '~/types/events';
 import { useRouter } from 'expo-router';
-import { Alert, Text, View } from 'react-native';
-import AirStatus from '~/components/shared/episodes/airStatus';
+import { Alert } from 'react-native';
 
 export function useCreateCustomEvent() {
   const queryClient = useQueryClient();
@@ -85,32 +84,6 @@ export function useCreateCustomEvent() {
       notes: setNotes,
     } as EventWithReferences;
   }, [selectedEpisode, selectedEvent, selectedReferences, setLabel, setNotes]);
-
-  // Select options
-  const episodeOptions = useMemo(
-    () =>
-      episodes?.map((episode) => ({
-        value: episode.episodeId,
-        label: `EP ${episode.episodeNumber}: ${episode.title}`,
-        renderLabel: (context?: { inTrigger: boolean }) => (
-          <View className='flex-1' >
-            <Text className='text-foreground' numberOfLines={context?.inTrigger ? 1 : undefined}>
-              <Text className='font-bold'> EP {episode.episodeNumber}: </Text>
-              {episode.title}
-              {'  '}
-              <View style={{ transform: [{ translateY: 2 }] }}>
-                <AirStatus
-                  airDate={episode.airDate}
-                  airStatus={episode.airStatus}
-                  showTime={false}
-                  showDate={false} />
-              </View>
-            </Text>
-          </View>
-        ),
-      })) ?? [],
-    [episodes]
-  );
 
   const eventOptions = useMemo(() =>
     rules?.custom.map((rule) => ({
@@ -197,7 +170,6 @@ export function useCreateCustomEvent() {
     selectedReferences,
 
     // Options
-    episodeOptions,
     eventOptions,
     combinedReferenceOptions,
     handleCombinedReferenceSelection,

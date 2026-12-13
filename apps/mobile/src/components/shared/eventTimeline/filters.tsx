@@ -8,9 +8,8 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 
-import SearchableSelect from '~/components/common/searchableSelect';
+import EpisodeSelect from '~/components/shared/episodes/episodeSelect';
 import SearchableMultiSelect from '~/components/common/searchableMultiSelect';
-import AirStatus from '~/components/shared/episodes/airStatus';
 import { BaseEventFullName } from '~/lib/events';
 import { getAirStatusPollingInterval } from '~/lib/episodes';
 import { type SeasonsDataQuery } from '~/types/seasons';
@@ -134,34 +133,6 @@ export default function TimelineFilters({
     maxHeight: interpolate(expandProgress.value, [0, 1], [0, 500]),
   }));
 
-  // Build episode options for Select
-  const episodeOptions = useMemo(() => [
-    {
-      value: -1,
-      label: 'All Episodes'
-    },
-    ...(episodes?.map((episode) => ({
-      value: episode.episodeNumber,
-      label: `EP ${episode.episodeNumber}: ${episode.title}`,
-      renderLabel: (context?: { inTrigger: boolean }) => (
-        <View className='flex-1'>
-          <Text className='text-foreground' numberOfLines={context?.inTrigger ? 1 : undefined}>
-            <Text className='font-bold'>EP {episode.episodeNumber}: </Text>
-            {episode.title}
-            {'  '}
-            <View style={{ transform: [{ translateY: 2 }] }}>
-              <AirStatus
-                airDate={episode.airDate}
-                airStatus={episode.airStatus}
-                showTime={false}
-                showDate={false} />
-            </View>
-          </Text>
-        </View>
-      ),
-    })) ?? []),
-  ], [episodes]);
-
   // Build event filter options
   const eventOptions = useMemo(
     () => [
@@ -223,10 +194,13 @@ export default function TimelineFilters({
     <View className='w-full'>
       {/* Episode Select */}
       <View className='flex-row items-center justify-center w-full'>
-        <SearchableSelect
-          options={episodeOptions}
-          selectedValue={selectedEpisode}
-          onSelect={setSelectedEpisode}
+        <EpisodeSelect
+          episodes={episodes}
+          valueKey='episodeNumber'
+          // -1 stands for every episode
+          value={selectedEpisode === -1 ? null : selectedEpisode}
+          onChange={(value) => setSelectedEpisode(value ?? -1)}
+          noneLabel='All Episodes'
           placeholder='Search episodes...'
           emptyMessage='No episodes found.' />
       </View>

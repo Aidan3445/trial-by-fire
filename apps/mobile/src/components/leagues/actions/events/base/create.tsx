@@ -5,6 +5,7 @@ import { useCreateBaseEvent } from '~/hooks/seasons/mutation/useCreateBaseEvent'
 import { cn } from '~/lib/utils';
 import { colors } from '~/lib/colors';
 import SearchableSelect from '~/components/common/searchableSelect';
+import EpisodeSelect from '~/components/shared/episodes/episodeSelect';
 import SearchableMultiSelect from '~/components/common/searchableMultiSelect';
 import EpisodeEvents from '~/components/shared/eventTimeline/table/view';
 import type { BaseEventName } from '~/types/events';
@@ -29,7 +30,6 @@ export default function CreateBaseEvent({ seasonId }: CreateBaseEventProps) {
     newTribe,
     updateNewTribe,
     tribeNames,
-    episodeOptions,
     eventNameOptions,
     subtypeOptions,
     combinedReferenceOptions,
@@ -38,6 +38,7 @@ export default function CreateBaseEvent({ seasonId }: CreateBaseEventProps) {
     handleCreate,
     isSubmitting,
     canSubmit,
+    episodes,
   } = useCreateBaseEvent(seasonId);
 
   const onSubmit = () => {
@@ -65,14 +66,13 @@ export default function CreateBaseEvent({ seasonId }: CreateBaseEventProps) {
             control={form.control}
             name='episodeId'
             render={({ field: { value, onChange } }) => (
-              <SearchableSelect
-                options={episodeOptions}
-                selectedValue={value}
-                onSelect={(v) => {
+              <EpisodeSelect
+                episodes={episodes}
+                value={value as number | undefined}
+                onChange={(v) => {
                   onChange(v);
                   clearReferences();
-                }}
-                placeholder='Select Episode' />
+                }} />
             )} />
         </View>
 

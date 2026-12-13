@@ -4,7 +4,7 @@ import { Controller } from 'react-hook-form';
 import { X, Plus, Sparkles } from 'lucide-react-native';
 import { cn } from '~/lib/utils';
 import { colors } from '~/lib/colors';
-import SearchableSelect from '~/components/common/searchableSelect';
+import EpisodeSelect from '~/components/shared/episodes/episodeSelect';
 import { useCreateLivePrediction } from '~/hooks/livePredictions/mutation/useCreateLivePrediction';
 import { type SeasonsDataQuery } from '~/types/seasons';
 import { type LivePredictionTemplate } from '~/types/events';
@@ -17,7 +17,6 @@ interface CreateLivePredictionFormProps {
 export default function CreateLivePredictionForm({ seasonData }: CreateLivePredictionFormProps) {
   const {
     form,
-    episodeOptions,
     optionTypeOptions,
     optionType,
     options,
@@ -30,6 +29,7 @@ export default function CreateLivePredictionForm({ seasonData }: CreateLivePredi
     handleCreate,
     isSubmitting,
     canSubmit,
+    episodes,
   } = useCreateLivePrediction(seasonData);
 
   const [newOptionLabel, setNewOptionLabel] = useState('');
@@ -87,11 +87,10 @@ export default function CreateLivePredictionForm({ seasonData }: CreateLivePredi
           control={form.control}
           name='episodeId'
           render={({ field: { value, onChange } }) => (
-            <SearchableSelect
-              options={episodeOptions}
-              selectedValue={value}
-              onSelect={onChange}
-              placeholder='Select Episode' />
+            <EpisodeSelect
+              episodes={episodes}
+              value={value as number | undefined}
+              onChange={onChange} />
           )} />
       </View>
 

@@ -110,15 +110,6 @@ export function useCreateLivePrediction(seasonData: SeasonsDataQuery | null) {
     form.setValue('options', current.map((o, i) => i === index ? { ...o, label } : o));
   }, [form]);
 
-  // Episode options for select
-  const episodeOptions = useMemo(() =>
-    episodes?.map((ep) => ({
-      value: ep.episodeId,
-      label: `EP ${ep.episodeNumber}: ${ep.title}`,
-    })) ?? [],
-    [episodes]
-  );
-
   // Option type options for select
   const optionTypeOptions = useMemo(() => [
     { value: 'Castaway', label: 'Castaway' },
@@ -187,7 +178,6 @@ export function useCreateLivePrediction(seasonData: SeasonsDataQuery | null) {
     form,
     seasonId,
     episodes,
-    episodeOptions,
     optionTypeOptions,
     optionType,
     options,
