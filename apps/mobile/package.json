@@ -56,7 +56,7 @@
     "expo-insights": "~58.0.11",
     "expo-linear-gradient": "~58.0.3",
     "expo-linking": "~58.0.13",
-    "expo-modules-core": "~58.0.23",
+    "expo-modules-core": "~58.2.0",
     "expo-network": "~58.0.6",
     "expo-notifications": "~58.1.5",
     "expo-router": "~58.0.24",
