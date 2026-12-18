@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Reads SVG files from assets/icons/ and generates React Native components
  * in components/icons/generated.tsx
