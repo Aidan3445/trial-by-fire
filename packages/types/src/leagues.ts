@@ -127,10 +127,9 @@ export const SecondaryPickSettingsZod = z.object({
   lockoutPeriod: z.coerce.number().int().min(0).max(MAX_SEASON_LENGTH),
   publicPicks: z.boolean(),
   multiplier: z.union([
-    z.literal(0.25),
     z.literal(0.5),
-    z.literal(0.75),
-    z.literal(1)
+    z.literal(1),
+    z.literal(2)
   ]),
 });
 
