@@ -99,14 +99,10 @@ export function DonationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!watching) return;
     void refetchStatus();
-    // eslint-disable-next-line no-undef
     const poll = setInterval(() => void refetchStatus(), WATCH_POLL_MS);
-    // eslint-disable-next-line no-undef
     const stop = setTimeout(() => setWatching(false), WATCH_MS);
     return () => {
-      // eslint-disable-next-line no-undef
       clearInterval(poll);
-      // eslint-disable-next-line no-undef
       clearTimeout(stop);
     };
   }, [watching, refetchStatus]);
@@ -115,7 +111,6 @@ export function DonationProvider({ children }: { children: ReactNode }) {
     setView(null);
     void (async () => {
       try {
-        // eslint-disable-next-line no-undef
         await new Promise((resolve) => setTimeout(() => resolve(true), 350));
         // Resolves when the browser sheet closes
         await WebBrowser.openBrowserAsync(BUY_ME_A_COFFEE_URL, {

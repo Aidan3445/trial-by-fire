@@ -54,7 +54,6 @@ function LiveLeagueRow({ league, onLive }: { league: League; onLive: (_hash: str
       className='rounded-lg border-2 border-primary/20 bg-primary/5 p-2 gap-1.5 active:bg-primary/10'
       onPress={() => {
         router.replace('/leagues');
-        // eslint-disable-next-line no-undef
         setTimeout(() => {
           router.navigate({ pathname: '/leagues/[hash]', params: { hash: league.hash } });
         }, 100);

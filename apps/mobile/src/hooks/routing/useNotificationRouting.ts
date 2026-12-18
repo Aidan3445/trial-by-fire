@@ -74,7 +74,6 @@ export function useNotificationRouting() {
       }
 
       router.replace('/(protected)/(tabs)');
-      // eslint-disable-next-line no-undef
       setTimeout(() => {
         void routeNotification(data, action);
       }, 150);
@@ -97,7 +96,6 @@ export function useNotificationRouting() {
     try {
       if (!pending.params.data) return;
       const data = JSON.parse(pending.params.data) as NotificationData;
-      // eslint-disable-next-line no-undef
       setTimeout(() => {
         void routeNotification(data, pending.params.action);
       }, 150);
@@ -151,7 +149,6 @@ export function useNotificationRouting() {
       case 'league_admission':
         if (data.leagueHash) {
           navigateToLeague(data.leagueHash, 'predraft');
-          // eslint-disable-next-line no-undef
           setTimeout(() => router.push('/tutorial?showCustomization=false'), 1000);
         }
         break;

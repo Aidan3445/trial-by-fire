@@ -67,7 +67,6 @@ export function useCreateLeague(onSubmit?: () => void) {
 
       Alert.alert('Success', `League created: ${data.leagueName}`);
       router.dismissTo({ pathname: '/leagues/[hash]/predraft', params: { hash: newHash } });
-      // eslint-disable-next-line no-undef
       setTimeout(() => router.push('/tutorial'), 1000);
     } catch (error) {
       console.error(error);

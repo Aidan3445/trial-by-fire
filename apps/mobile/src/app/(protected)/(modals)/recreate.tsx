@@ -53,7 +53,6 @@ export default function RecreateLeagueScreen() {
     if (!clonable) return;
     setSelectedHash(presetHash);
     // After the carousel has mounted
-    // eslint-disable-next-line no-undef
     setTimeout(() => ref.current?.scrollTo({ index: 1, animated: false }), 0);
   }, [presetHash, leagues, ref]);
 

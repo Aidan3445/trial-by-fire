@@ -39,7 +39,6 @@ export function useDeepLinkHandler() {
           return;
         }
         router.replace('/(protected)/(tabs)');
-        // eslint-disable-next-line no-undef
         setTimeout(() => {
           router.push(`/(protected)/(modals)/join?hash=${link.hash}`);
         }, 150);
@@ -60,7 +59,6 @@ export function useDeepLinkHandler() {
     clearPendingDeepLink();
 
     if (pending.path === 'join' && pending.params.hash) {
-      // eslint-disable-next-line no-undef
       setTimeout(() => {
         router.push(`/(protected)/(modals)/join?hash=${pending.params.hash}`);
       }, 150);

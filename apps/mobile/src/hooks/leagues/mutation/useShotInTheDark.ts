@@ -71,7 +71,6 @@ export function useShotInTheDark() {
       await queryClient.invalidateQueries({ queryKey: ['selectionTimeline', league.hash] });
 
       // Keep animation showing for 2 seconds
-      // eslint-disable-next-line no-undef
       setTimeout(() => {
         setShowAnimation(false);
         setIsSubmitting(false);

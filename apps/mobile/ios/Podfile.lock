@@ -3120,7 +3120,6 @@ SPEC CHECKSUMS:
   ExpoModulesJSI: e773ce22fa7cc9fb677dc70a6d31833e8c7f11c6
   ExpoModulesWorklets: 60922f2434d2ea6364895d6e2a5952450e936bb1
   ExpoModulesWorkletsAdapter: cf9a39a81591c068076584f719076d7fb40fda1a
-  ExpoNetwork: cfb7231304e44a4962719a17cc1fbc1f6bf31b56
   ExpoNotifications: b2f5a3a301a48a546ee3156f8633055b8a15fd93
   ExpoRouter: cc1ecd075ac6d03c90ff5daf2fb2bdfbdccce40a
   ExpoScreenOrientation: 6d18aac397d3adcf8397cf10742d435b163ae03f

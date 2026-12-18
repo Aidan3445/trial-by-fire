@@ -15,8 +15,7 @@ export function useRefresh(keysToInvalidate: (string | number | boolean | undefi
         ...keysToInvalidate.map((queryKey) =>
           queryClient.invalidateQueries({ queryKey })
         ),
-        // eslint-disable-next-line no-undef
-        new Promise((r) => setTimeout(r, MIN_REFRESH_MS)),
+        new Promise<void>((r) => setTimeout(r, MIN_REFRESH_MS)),
       ]);
     } finally {
       setRefreshing(false);

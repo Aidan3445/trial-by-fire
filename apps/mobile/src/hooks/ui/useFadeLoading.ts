@@ -18,7 +18,6 @@ export default function useFadeLoading({
 
   useEffect(() => {
     if (!isLoading && !hasLoadedOnce.current) {
-      // eslint-disable-next-line no-undef
       const timeout = setTimeout(() => {
         hasLoadedOnce.current = true;
         Animated.timing(fadeAnim, {
@@ -28,7 +27,6 @@ export default function useFadeLoading({
         }).start(() => setShowLoading(false));
       }, delay);
 
-      // eslint-disable-next-line no-undef
       return () => clearTimeout(timeout);
     }
   }, [isLoading, fadeAnim, delay, duration]);

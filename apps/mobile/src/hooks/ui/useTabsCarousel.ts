@@ -35,7 +35,6 @@ export function useTabsCarousel<T extends string>({
       });
 
       // release after animation finishes
-      // eslint-disable-next-line no-undef
       setTimeout(() => {
         isProgrammaticScroll.current = false;
       }, 300);

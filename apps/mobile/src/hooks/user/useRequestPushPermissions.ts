@@ -36,8 +36,7 @@ export function useRequestPushPermission() {
       }
 
       // Small delay so the app feels settled before prompting
-      // eslint-disable-next-line no-undef
-      await new Promise((res) => setTimeout(res, 1500));
+      await new Promise<void>((res) => setTimeout(res, 1500));
 
       if (existing === 'denied') {
         // System dialog was already shown and denied — redirect to Settings

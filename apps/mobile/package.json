@@ -1,10 +1,10 @@
 {
   "name": "@survivor/mobile",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "main": "expo-router/entry",
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": ">=24"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -56,23 +56,23 @@
     "expo-insights": "~58.0.11",
     "expo-linear-gradient": "~58.0.3",
     "expo-linking": "~58.0.13",
-    "expo-modules-core": "~58.2.0",
+    "expo-modules-core": "~58.2.3",
     "expo-network": "~58.0.6",
     "expo-notifications": "~58.1.5",
-    "expo-router": "~58.0.24",
+    "expo-router": "~58.1.1",
     "expo-screen-orientation": "~58.0.3",
     "expo-secure-store": "~58.0.2",
     "expo-sharing": "~58.0.19",
     "expo-status-bar": "~58.0.3",
     "expo-store-review": "~58.0.2",
     "expo-system-ui": "~58.0.6",
-    "expo-web-browser": "~58.0.6",
+    "expo-web-browser": "~58.1.0",
     "lucide-react-native": "^0.544.0",
     "nativewind": "^4.2.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.62.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-collapsible": "^1.6.2",
     "react-native-color-matrix-image-filters": "^8.0.2",
     "react-native-css-interop": "^0.2.7",
@@ -85,11 +85,11 @@
     "react-native-popover-view": "^6.1.0",
     "react-native-reanimated": "4.7.1",
     "react-native-reanimated-carousel": "^4.0.3",
-    "react-native-safe-area-context": "~5.10.1",
-    "react-native-screens": "~4.30.0",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4",
-    "react-native-worklets": "0.13.0",
+    "react-native-worklets": "0.13.3",
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^3.4.0",
     "uuid": "^13.0.0",
@@ -102,6 +102,7 @@
     "@eslint/js": "^9.35.0",
     "@react-native-community/eslint-config": "^0.0.3",
     "@stylistic/eslint-plugin-js": "^4.4.1",
+    "@types/node": "^26.0.0",
     "@types/react": "~19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.43.0",
     "@typescript-eslint/parser": "^8.43.0",
@@ -116,7 +117,7 @@
     "eslint-plugin-react-native": "^5.0.0",
     "prettier": "3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
-    "typescript": "~5.9.2"
+    "typescript": "~6.0.3"
   },
   "overrides": {
     "utf-8-validate": "~5.0.10"

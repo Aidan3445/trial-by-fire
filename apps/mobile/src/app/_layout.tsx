@@ -9,6 +9,7 @@ import { Text } from 'react-native';
 import LoadingScreen from '~/components/auth/loadingScreen';
 import { useDeepLinkHandler } from '~/hooks/routing/useDeepLinkHandler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRequestPushPermission } from '~/hooks/user/useRequestPushPermissions';
 import UpdateGate from '~/components/sys/updateGate';
 
@@ -69,18 +70,21 @@ export default function RootLayout() {
   ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
     .catch(() => console.warn('Screen Orientation lock failed'));
 
+  // Wraps every screen, auth included: the shared Modal uses GestureDetector
   return (
-    <ClerkProvider
-      publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
-      tokenCache={tokenCache}
-      // Restores the last session offline instead of waiting on Clerk's servers
-      __experimental_resourceCache={resourceCache}
-      telemetry={false}>
-      {/* InitialLayout shows the loading screen until Clerk is ready */}
-      <KeyboardProvider>
-        <InitialLayout />
-        <UpdateGate />
-      </KeyboardProvider>
-    </ClerkProvider>
+    <GestureHandlerRootView>
+      <ClerkProvider
+        publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
+        tokenCache={tokenCache}
+        // Restores the last session offline instead of waiting on Clerk's servers
+        __experimental_resourceCache={resourceCache}
+        telemetry={false}>
+        {/* InitialLayout shows the loading screen until Clerk is ready */}
+        <KeyboardProvider>
+          <InitialLayout />
+          <UpdateGate />
+        </KeyboardProvider>
+      </ClerkProvider>
+    </GestureHandlerRootView>
   );
 }

@@ -128,7 +128,6 @@ export function useJoinLeague(onSubmit?: () => void) {
         }
         router.prefetch({ pathname: '/leagues/[hash]/predraft', params: { hash: submittedHash } });
         router.dismissTo(`/leagues/${submittedHash}/predraft`);
-        // eslint-disable-next-line no-undef
         setTimeout(() => router.push('/tutorial?showCustomization=false'), 1000);
 
         Alert.alert('Success', `League Joined: ${getPublicLeague.data.name}`);

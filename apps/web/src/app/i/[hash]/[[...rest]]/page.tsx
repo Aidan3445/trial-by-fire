@@ -48,7 +48,7 @@ export default async function LeagueJoinPage({ searchParams, params }: JoinPageP
             </p>
             {query?.signUp ?
               <SignUp forceRedirectUrl={`/i/${hash}`} signInUrl={`/i/${hash}`} /> :
-              <SignIn forceRedirectUrl={`/i/${hash}`} signUpUrl={`/i/${hash}?signUp = true`} />
+              <SignIn forceRedirectUrl={`/i/${hash}`} signUpUrl={`/i/${hash}?signUp=true`} />
             }
           </div>
         </div>
