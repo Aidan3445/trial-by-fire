@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from '~/components/common/select';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '~/components/common/form';
+import EpisodeSelect from '~/components/shared/episodes/episodeSelect';
 import { useDevEpisodeOverride } from '~/hooks/helpers/useDevEpisodeOverride';
 
 export default function DevEpisodeOverride() {
@@ -123,26 +124,16 @@ export default function DevEpisodeOverride() {
                     <FormLabel className='text-sm font-bold uppercase tracking-wider text-muted-foreground'>
                       Previous Episode
                     </FormLabel>
-                    <Select
-                      value={field.value?.toString() ?? 'null'}
-                      onValueChange={(value) => {
-                        field.onChange(value === 'null' ? null : Number(value));
-                      }}
-                      disabled={!selectedSeasonId || episodesLoading}>
-                      <FormControl>
-                        <SelectTrigger className='border-2 border-primary/20'>
-                          <SelectValue placeholder='Select previous episode' />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value='null'>None</SelectItem>
-                        {episodes?.map((episode) => (
-                          <SelectItem key={episode.episodeId} value={episode.episodeId.toString()}>
-                            Episode {episode.episodeNumber} - {episode.title}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <EpisodeSelect
+                        episodes={episodes}
+                        value={field.value}
+                        onChange={field.onChange}
+                        noneLabel='None'
+                        placeholder='Select previous episode'
+                        disabled={!selectedSeasonId || episodesLoading}
+                        triggerClassName='border-2 border-primary/20' />
+                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -183,26 +174,16 @@ export default function DevEpisodeOverride() {
                     <FormLabel className='text-sm font-bold uppercase tracking-wider text-muted-foreground'>
                       Next Episode <span className='text-xs normal-case text-muted-foreground/60'>(Auto-populated)</span>
                     </FormLabel>
-                    <Select
-                      value={field.value?.toString() ?? 'null'}
-                      onValueChange={(value) => {
-                        field.onChange(value === 'null' ? null : Number(value));
-                      }}
-                      disabled={!selectedSeasonId || episodesLoading}>
-                      <FormControl>
-                        <SelectTrigger className='border-2 border-primary/20'>
-                          <SelectValue placeholder='Select next episode' />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value='null'>None</SelectItem>
-                        {episodes?.map((episode) => (
-                          <SelectItem key={episode.episodeId} value={episode.episodeId.toString()}>
-                            Episode {episode.episodeNumber} - {episode.title}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <EpisodeSelect
+                        episodes={episodes}
+                        value={field.value}
+                        onChange={field.onChange}
+                        noneLabel='None'
+                        placeholder='Select next episode'
+                        disabled={!selectedSeasonId || episodesLoading}
+                        triggerClassName='border-2 border-primary/20' />
+                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -216,26 +197,16 @@ export default function DevEpisodeOverride() {
                     <FormLabel className='text-sm font-bold uppercase tracking-wider text-muted-foreground'>
                       Merge Episode <span className='text-xs normal-case text-muted-foreground/60'>(Auto-populated)</span>
                     </FormLabel>
-                    <Select
-                      value={field.value?.toString() ?? 'null'}
-                      onValueChange={(value) => {
-                        field.onChange(value === 'null' ? null : Number(value));
-                      }}
-                      disabled={!selectedSeasonId || episodesLoading}>
-                      <FormControl>
-                        <SelectTrigger className='border-2 border-primary/20'>
-                          <SelectValue placeholder='Select merge episode' />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value='null'>None</SelectItem>
-                        {episodes?.map((episode) => (
-                          <SelectItem key={episode.episodeId} value={episode.episodeId.toString()}>
-                            Episode {episode.episodeNumber} - {episode.title}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <EpisodeSelect
+                        episodes={episodes}
+                        value={field.value}
+                        onChange={field.onChange}
+                        noneLabel='None'
+                        placeholder='Select merge episode'
+                        disabled={!selectedSeasonId || episodesLoading}
+                        triggerClassName='border-2 border-primary/20' />
+                    </FormControl>
                   </FormItem>
                 )}
               />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
   Table, TableBody, TableCaption, TableHead, TableHeader, TableRow,
 } from '~/components/common/table';
@@ -32,6 +33,15 @@ export default function Scoreboard({ overrideHash, maxRows, className }: Scorebo
   const episodeNum = keyEpisodes?.previousEpisode?.airStatus === 'Airing'
     ? keyEpisodes.previousEpisode.episodeNumber
     : keyEpisodes?.nextEpisode?.episodeNumber ?? Infinity;
+
+  // Secondaries have no stored start, so begin at the first episode anyone has a pick.
+  // That also skips the episodes before the draft in late-start leagues.
+  const secondaryPickStart = useMemo(() => {
+    const firstPicks = Object.values(selectionTimeline?.secondaryPicks ?? {})
+      .map((picks) => Array.from(picks).findIndex((id, episode) => episode > 0 && id != null))
+      .filter((episode) => episode > 0);
+    return firstPicks.length > 0 ? Math.min(...firstPicks) : undefined;
+  }, [selectionTimeline?.secondaryPicks]);
 
   return (
     <ScrollArea className={cn('bg-card gap-0 w-full', className)}>
@@ -104,6 +114,7 @@ export default function Scoreboard({ overrideHash, maxRows, className }: Scorebo
                 secondaryPick={secondaryPick}
                 secondaryPickList={selectionTimeline?.secondaryPicks?.[member.memberId]?.map(
                   (id) => castaways?.find((c) => c.castawayId === id) ?? null) ?? []}
+                secondaryPickStart={secondaryPickStart}
                 points={points}
                 color={member.color}
                 doubleBelow={!!maxRows && maxRows <= loggedInIndex && maxRows - 2 === index}

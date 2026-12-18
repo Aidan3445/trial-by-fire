@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { useTabsCarousel } from '~/hooks/ui/useTabsCarousel';
 import { cn } from '~/lib/utils';
+import { TAB_LABEL_MAX_SCALE } from '~/components/common/tabs';
 import Podium from '~/components/leagues/hub/scoreboard/podium/view';
 import Scoreboard from '~/components/leagues/hub/scoreboard/view';
 import Chart from '~/components/leagues/hub/chart/view';
@@ -36,6 +37,7 @@ export default function Scores({ isActive = false }: ScoresProps) {
           activeTab === tab ? 'bg-primary' : 'bg-transparent'
         )}>
         <Text
+          maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
           className={cn(
             'text-sm font-bold uppercase tracking-wider transition-colors',
             activeTab === tab ? 'text-white' : 'text-muted-foreground'

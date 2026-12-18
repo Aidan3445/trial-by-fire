@@ -1,12 +1,10 @@
 'use client';
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '~/components/common/accordion';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/common/select';
-import { useIsMobile } from '~/hooks/ui/useMobile';
 import { Label } from '~/components/common/label';
 import { MultiSelect } from '~/components/common/multiSelect';
 import { useEffect, useState, useMemo } from 'react';
-import AirStatus from '~/components/leagues/hub/shared/airStatus/view';
+import EpisodeSelect from '~/components/shared/episodes/episodeSelect';
 import { BaseEventFullName } from '~/lib/events';
 import { getAirStatusPollingInterval } from '~/lib/episodes';
 import { type SeasonsDataQuery } from '~/types/seasons';
@@ -65,7 +63,6 @@ export default function TimelineFilters({
   selectedEpisode,
   hideMemberFilter = false
 }: TimelineFiltersProps) {
-  const isMobile = useIsMobile();
   const { leagueRules, leagueMembers } = leagueData ?? {};
 
   // Derive data from seasonData prop
@@ -101,10 +98,10 @@ export default function TimelineFilters({
     return () => clearTimeout(timeoutId);
   }, [episodes, pollingTick]);
 
-  const selectedEpisodeData = episodes?.find((ep) => ep.episodeNumber === selectedEpisode);
-
   return (
-    <Accordion type='single' collapsible className='w-full'>
+    // min-w-0 lets this shrink inside the card header's grid instead of widening to fit a long
+    // episode title, which then cuts short in the select
+    <Accordion type='single' collapsible className='w-full min-w-0'>
       <AccordionItem value='filter' className='border-none'>
         <div className='w-full flex flex-wrap gap-x-4 items-center justify-between'>
           <div className='flex items-center gap-3 h-8'>
@@ -113,45 +110,17 @@ export default function TimelineFilters({
               Activity
             </h2>
           </div>
-          <span className='flex flex-wrap gap-x-4 items-center justify-center'>
-            <Select
-              defaultValue={`${selectedEpisode}`}
-              value={`${selectedEpisode}`}
-              onValueChange={(value) => setSelectedEpisode(Number(value))}>
-              <SelectTrigger className='w-full border-2 border-primary/20 hover:border-primary/40 bg-primary/5 font-medium'>
-                <SelectValue placeholder='Select an episode'>
-                  {selectedEpisode === -1 ? 'All Episodes' : selectedEpisodeData ? (
-                    <>
-                      <span className='font-bold'>EP {selectedEpisodeData.episodeNumber}:</span> {selectedEpisodeData.title}
-                      <div className='inline ml-1'>
-                        <AirStatus
-                          airDate={selectedEpisodeData.airDate}
-                          airStatus={selectedEpisodeData.airStatus}
-                          showTime={false}
-                          showDate={!isMobile} />
-                      </div>
-                    </>
-                  ) : 'Select an episode'}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='-1'>
-                  All Episodes
-                </SelectItem>
-                {episodes?.map((episode) => (
-                  <SelectItem key={episode.episodeNumber} value={`${episode.episodeNumber}`}>
-                    <span className='font-bold'>EP {episode.episodeNumber}:</span> {episode.title}
-                    <div className='inline ml-1'>
-                      <AirStatus
-                        airDate={episode.airDate}
-                        airStatus={episode.airStatus}
-                        showTime={false}
-                        showDate={!isMobile} />
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <span className='flex flex-wrap gap-x-4 items-center justify-center min-w-0 max-w-full'>
+            <EpisodeSelect
+              episodes={episodes}
+              valueKey='episodeNumber'
+              // -1 stands for every episode
+              value={selectedEpisode === -1 ? null : selectedEpisode}
+              onChange={(value) => setSelectedEpisode(value ?? -1)}
+              noneLabel='All Episodes'
+              showAirStatus
+              showDate
+              triggerClassName='w-full border-2 border-primary/20 hover:border-primary/40 bg-primary/5 font-medium' />
           </span>
           <AccordionTrigger className='w-full font-bold uppercase text-xs tracking-wider z-10'>
             Filters

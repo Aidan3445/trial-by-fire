@@ -5,6 +5,8 @@ import { Card, CardContent } from '~/components/common/card';
 import ColorRow from '~/components/shared/colorRow';
 import { PointsIcon } from '~/components/icons/generated';
 import { useEpisodeTracker } from '~/hooks/leagues/enrich/useEpisodeTracker';
+import { useSurvivorPick } from '~/hooks/leagues/enrich/useSurvivorPick';
+import PickSurvivor from '~/components/leagues/hub/picks/changeSurvivor/pickSurvivor';
 import { cn } from '~/lib/utils';
 import { type PredictionStatus, type TrackedEvent } from '~/lib/scores';
 import AirStatus from '~/components/leagues/hub/shared/airStatus/view';
@@ -65,6 +67,7 @@ const STATUS_STYLES: Record<PredictionStatus, string> = {
   */
 export default function EpisodeTracker() {
   const { tracker, castaways, tribes } = useEpisodeTracker();
+  const { canPick } = useSurvivorPick();
   if (!tracker) return null;
 
   const castaway = (castawayId: number) => castaways?.find((c) => c.castawayId === castawayId);
@@ -103,19 +106,20 @@ export default function EpisodeTracker() {
         </header>
 
         <div className='grid gap-2 md:grid-cols-2 xl:grid-cols-3'>
-          <Section title='Your Survivor' aside={tracker.pick && <Points value={tracker.pick.points} />}>
-            {tracker.pick ? (
-              <>
-                {castawayRow(tracker.pick.castawayId)}
-                <EventRows events={tracker.pick.events} empty='No points yet this episode' />
-              </>
-            ) : (
-              <p className='text-sm text-muted-foreground italic'>No survivor picked for this episode</p>
-            )}
-            {tracker.shotInTheDark && (
-              <p className='text-xs font-bold text-primary'>Shot in the Dark is protecting your streak</p>
-            )}
-          </Section>
+          {/* Without a survivor this episode: a way to pick one if any are left, otherwise nothing */}
+          {tracker.pick ? (
+            <Section title='Your Survivor' aside={<Points value={tracker.pick.points} />}>
+              {castawayRow(tracker.pick.castawayId)}
+              <EventRows events={tracker.pick.events} empty='No points yet this episode' />
+              {tracker.shotInTheDark && (
+                <p className='text-xs font-bold text-primary'>Shot in the Dark is protecting your streak</p>
+              )}
+            </Section>
+          ) : canPick && (
+            <Section title='Your Survivor'>
+              <PickSurvivor className='w-full justify-center py-0.5 text-base' />
+            </Section>
+          )}
 
           {tracker.secondary && (
             <Section

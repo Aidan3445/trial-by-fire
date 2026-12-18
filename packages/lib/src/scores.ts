@@ -1,6 +1,6 @@
 import { defaultBaseRules, defaultBasePredictionRules, defaultShauhinModeSettings } from './leagues';
 import { findTribeCastaways } from './utils';
-import { type Predictions, type Eliminations, type Events, type CustomEvents, type ReferenceType, type Scores, type ScoringBaseEventName, type Streaks } from '@survivor/types';
+import { type Predictions, type Eliminations, type Events, type CustomEvents, type ReferenceType, type Scores, type ScoringBaseEventName, type Streaks, type PointSource, type PointSources } from '@survivor/types';
 import { type SelectionTimelines, type LeagueRules } from '@survivor/types';
 import { type TribesTimeline } from '@survivor/types';
 import { scoringEventName } from './events';
@@ -17,8 +17,8 @@ import { type KeyEpisodes, type ShauhinModeSettings } from '@survivor/types';
   * @param basePredictions The base predictions for the season
   * @param rules The league rules
   * @param survivalCap The survival cap for the league
-  * @returns The scores for the league as running totals
-  * @returnObj `Scores`
+  * @returns The scores for the league as running totals, and where each member's points came from
+  * @returnObj `{ scores: Scores, currentStreaks, streaks, pointSources: PointSources }`
   */
 export function compileScores(
   baseEvents: Events,
@@ -43,6 +43,13 @@ export function compileScores(
   const basePredictionRules = rules?.basePrediction ?? defaultBasePredictionRules;
   const shauhinModeRules = rules?.shauhinMode ?? defaultShauhinModeSettings;
   const customEventRules = rules?.custom ?? [];
+
+  // Season totals by source, alongside every addition to a member's score, so they add up to it
+  const pointSources: PointSources = {};
+  const addSource = (memberId: number, source: PointSource, points: number) => {
+    const memberSources = pointSources[memberId] ??= {};
+    memberSources[source] = (memberSources[source] ?? 0) + points;
+  };
 
   // initialize member scores if selection timelines are not empty
   Object.keys(selectionTimelines.memberCastaways).forEach((memberId) => {
@@ -105,6 +112,7 @@ export function compileScores(
         scores.Member[leagueMember] ??= [];
         scores.Member[leagueMember][episodeNum] ??= 0;
         scores.Member[leagueMember][episodeNum] += points;
+        addSource(leagueMember, `base:${baseEvent}`, points);
       });
     });
   });
@@ -126,16 +134,19 @@ export function compileScores(
           scores.Member[prediction.predictionMakerId] ??= [];
           scores.Member[prediction.predictionMakerId]![episodeNum] ??= 0;
           scores.Member[prediction.predictionMakerId]![episodeNum]! += points;
+          addSource(prediction.predictionMakerId, 'basePrediction', points);
           if (shauhinModeActive && prediction.bet) {
             scores.Member[prediction.predictionMakerId] ??= [];
             scores.Member[prediction.predictionMakerId]![episodeNum] ??= 0;
             scores.Member[prediction.predictionMakerId]![episodeNum]! += betAmount;
+            addSource(prediction.predictionMakerId, 'bet', betAmount);
           }
         } else if (shauhinModeActive && prediction.eventId !== null && prediction.bet) {
           // if the prediction was wrong but shauhin mode is active, subtract the bet
           scores.Member[prediction.predictionMakerId] ??= [];
           scores.Member[prediction.predictionMakerId]![episodeNum] ??= 0;
           scores.Member[prediction.predictionMakerId]![episodeNum]! -= betAmount;
+          addSource(prediction.predictionMakerId, 'bet', -betAmount);
         }
       });
     });
@@ -174,6 +185,7 @@ export function compileScores(
             scores.Member[leagueMember] ??= [];
             scores.Member[leagueMember][episodeNum] ??= 0;
             scores.Member[leagueMember][episodeNum] += points;
+            addSource(leagueMember, `custom:${event.eventName}`, points);
           });
         }
         // score members if this is a castaway event
@@ -186,6 +198,7 @@ export function compileScores(
           scores.Member[leagueMember] ??= [];
           scores.Member[leagueMember][episodeNum] ??= 0;
           scores.Member[leagueMember][episodeNum] += points;
+          addSource(leagueMember, `custom:${event.eventName}`, points);
         }
       });
     });
@@ -204,6 +217,7 @@ export function compileScores(
       scores.Member[prediction.predictionMakerId] ??= [];
       scores.Member[prediction.predictionMakerId]![episodeNum] ??= 0;
       scores.Member[prediction.predictionMakerId]![episodeNum]! += points;
+      addSource(prediction.predictionMakerId, 'customPrediction', points);
     });
   });
 
@@ -228,6 +242,7 @@ export function compileScores(
           scores.Member[mid] ??= [];
           scores.Member[mid][episodeNum] ??= 0;
           scores.Member[mid][episodeNum] += secondaryPoints;
+          addSource(mid, 'secondaryPick', secondaryPoints);
         }
       });
     });
@@ -295,6 +310,7 @@ export function compileScores(
       scores.Member[mid] ??= [];
       scores.Member[mid][episodeNumber] ??= 0;
       scores.Member[mid][episodeNumber]! += bonus;
+      addSource(mid, 'survivalStreak', bonus);
       // store the streak bonus for this episode
       streaks[mid][episodeNumber] = streak;
     }
@@ -319,7 +335,7 @@ export function compileScores(
     }
   }
 
-  return { scores, currentStreaks, streaks };
+  return { scores, currentStreaks, streaks, pointSources };
 }
 
 /**

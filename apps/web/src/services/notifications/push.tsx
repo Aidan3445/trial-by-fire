@@ -83,6 +83,7 @@ export async function sendPushMessages(tokens: string[], message: PushMessage) {
     sound: 'default',
     data: message.data,
     ...(message.collapseId && { collapseId: message.collapseId }),
+    ...(message.categoryId && { categoryId: message.categoryId }),
   }));
   // Expo recommends batches of 100
   const batches = chunk(messages, 100);

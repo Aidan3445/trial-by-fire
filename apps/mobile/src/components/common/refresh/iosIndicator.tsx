@@ -1,6 +1,8 @@
 import React, { useRef, useEffect } from 'react';
-import { Animated } from 'react-native';
+import { Animated, View } from 'react-native';
 import useHeaderHeight from '~/hooks/ui/useHeaderHeight';
+import { useIsOffline } from '~/hooks/ui/useIsOffline';
+import OfflineRefreshLabel from '~/components/common/refresh/offlineLabel';
 
 const LogoImage = require('~/assets/LogoDisc.png');
 
@@ -18,6 +20,7 @@ export default function IOSRefreshIndicator({
   alreadySafe?: boolean;
 }) {
   const height = useHeaderHeight(extraHeight);
+  const offline = useIsOffline();
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const logoRotation = useRef(new Animated.Value(0)).current;
   const logoTranslateY = useRef(new Animated.Value(-logoSize - 20)).current;
@@ -122,14 +125,32 @@ export default function IOSRefreshIndicator({
         transform: [{ translateY: logoTranslateY }]
       }}
       className='items-center'>
-      <Animated.Image
-        source={LogoImage}
-        style={{
-          width: logoSize,
-          height: logoSize,
-          transform: [{ rotate: spin }]
-        }}
-        resizeMode='contain' />
+      <View style={{ width: logoSize, height: logoSize }}>
+        <Animated.Image
+          source={LogoImage}
+          style={{
+            width: logoSize,
+            height: logoSize,
+            transform: [{ rotate: spin }]
+          }}
+          resizeMode='contain' />
+        {/* Hangs off the logo's right side so the logo stays centered */}
+        {offline && (
+          <View
+            pointerEvents='none'
+            style={{
+              position: 'absolute',
+              left: logoSize + 8,
+              top: 0,
+              height: logoSize,
+              width: 160,
+              justifyContent: 'center',
+              alignItems: 'flex-start'
+            }}>
+            <OfflineRefreshLabel />
+          </View>
+        )}
+      </View>
     </Animated.View>
   );
 }

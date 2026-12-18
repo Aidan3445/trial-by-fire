@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Button from '~/components/common/button';
 import { PointsIcon } from '~/components/icons/generated';
+import PickSurvivor from '~/components/leagues/hub/picks/pickSurvivor';
 import { useEpisodeTracker } from '~/hooks/leagues/enrich/useEpisodeTracker';
 import { useLeagues } from '~/hooks/user/useLeagues';
 import { getPointsColor } from '~/lib/colors';
@@ -65,9 +66,14 @@ function LiveLeagueRow({ league, onLive }: { league: League; onLive: (_hash: str
         <Points value={tracker.total} large />
       </View>
       <View className='flex-row flex-wrap gap-1.5'>
-        <Chip label={tracker.pick ? shortName(tracker.pick.castawayId) : 'No pick'}>
-          <Points value={tracker.pick?.points ?? 0} />
-        </Chip>
+        {tracker.pick ? (
+          <Chip label={shortName(tracker.pick.castawayId)}>
+            <Points value={tracker.pick.points} />
+          </Chip>
+        ) : (
+          // Without a survivor this episode: a way to pick one if any are left, otherwise nothing
+          <PickSurvivor overrideHash={league.hash} className='px-2 py-0.5' textClassName='text-sm' />
+        )}
         {tracker.secondary && (
           <Chip label={`${shortName(tracker.secondary.castawayId)} ×${tracker.secondary.multiplier}`}>
             <Points value={tracker.secondary.points} />

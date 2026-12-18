@@ -5,6 +5,25 @@ import type { BaseEventPredictionRulesSchema } from '~/types/leagues';
 import { type PredictionTiming } from '~/types/events';
 
 describe('basePredictionRulesSchemaToObject', () => {
+  it('should leave the defaults alone and give each call its own rules', () => {
+    const defaultsBefore = structuredClone(defaultBasePredictionRules);
+    const schema: Partial<BaseEventPredictionRulesSchema> = {
+      indivWinPrediction: true,
+      indivWinPredictionPoints: 9,
+      indivWinPredictionTiming: ['Weekly'],
+    };
+    const first = basePredictionRulesSchemaToObject(schema as BaseEventPredictionRulesSchema);
+    const second = basePredictionRulesSchemaToObject(null);
+
+    expect(defaultBasePredictionRules).toEqual(defaultsBefore);
+    expect(first).not.toBe(second);
+    expect(first.indivWin).toEqual({ enabled: true, points: 9, timing: ['Weekly'] });
+    expect(second.indivWin).toEqual(defaultsBefore.indivWin);
+
+    second.advFound.timing.push('Weekly');
+    expect(defaultBasePredictionRules.advFound.timing).toEqual(defaultsBefore.advFound.timing);
+  });
+
   it('should return default rules when schema is null', () => {
     const result = basePredictionRulesSchemaToObject(null);
     expect(result).toEqual(defaultBasePredictionRules);

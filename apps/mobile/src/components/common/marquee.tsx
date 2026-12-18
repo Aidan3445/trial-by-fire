@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 import { cn } from '~/lib/utils';
 
+// Wider than any text we'd marquee
+const MEASURE_WIDTH = 10000;
+
 interface MarqueeTextProps {
   text: string;
   /** Tailwind classes for the text */
@@ -159,14 +162,22 @@ export default function MarqueeText({
     </Text>
   );
 
+  // An absolute child is capped at its parent's width, so long text would wrap and
+  // measure no wider than the container. The wide holder keeps it on one line.
   const HiddenMeasureText = (
-    <Text
-      className={cn('absolute opacity-0', className)}
-      allowFontScaling={allowFontScaling}
-      style={{ flexShrink: 0 }}
-      onTextLayout={onTextLayout}>
-      {text}
-    </Text>
+    <View
+      pointerEvents='none'
+      className='absolute top-0 left-0 opacity-0 items-start'
+      style={{ width: MEASURE_WIDTH }}>
+      <Text
+        className={className}
+        allowFontScaling={allowFontScaling}
+        numberOfLines={1}
+        style={{ flexShrink: 0 }}
+        onTextLayout={onTextLayout}>
+        {text}
+      </Text>
+    </View>
   );
 
   /* -------------------- Render with children -------------------- */

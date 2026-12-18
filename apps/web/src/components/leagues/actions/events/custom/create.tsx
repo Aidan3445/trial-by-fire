@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '~/components/common/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/common/select';
 import { MultiSelect } from '~/components/common/multiSelect';
+import EpisodeSelect from '~/components/shared/episodes/episodeSelect';
 import { useMemo, useState } from 'react';
 import { Input } from '~/components/common/input';
 import { Textarea } from '~/components/common/textarea';
@@ -126,23 +127,16 @@ export default function CreateCustomEvent() {
                   <FormItem>
                     <FormLabel className='text-sm font-bold uppercase tracking-wider text-muted-foreground'>Episode</FormLabel>
                     <FormControl>
-                      <Select
-                        value={field.value as string}
-                        onValueChange={(value) => {
-                          field.onChange(Number(value));
+                      <EpisodeSelect
+                        episodes={episodes}
+                        value={field.value as number | undefined}
+                        onChange={(value) => {
+                          field.onChange(value);
                           clearReferences();
-                        }}>
-                        <SelectTrigger>
-                          <SelectValue placeholder='Select Episode' />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {episodes?.map(episode => (
-                            <SelectItem key={episode.episodeId} value={episode.episodeId as unknown as string}>
-                              {episode.episodeNumber}: {episode.title} - {episode.airDate.toLocaleDateString()}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        }}
+                        placeholder='Select Episode'
+                        showAirStatus
+                        showDate />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -229,9 +223,10 @@ export default function CreateCustomEvent() {
                       <FormLabel className='text-sm font-bold uppercase tracking-wider text-muted-foreground'>Notes (line separated)</FormLabel>
                       <FormControl>
                         <Textarea
-                          disabled={!selectedReferences || selectedReferences.length === 0}
+                          disabled={!selectedEvent}
                           className='w-full'
-                          value={(field.value as string[])?.join('\n')}
+                          // '' rather than undefined after a reset, or the textarea keeps the old text
+                          value={(field.value as string[] | null)?.join('\n') ?? ''}
                           onChange={(e) => reactForm.setValue('notes', e.target.value.split('\n'))}
                           placeholder='Notes' />
                       </FormControl>

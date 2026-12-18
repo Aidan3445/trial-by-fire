@@ -61,6 +61,14 @@
 			name = TrialbyFire;
 			sourceTree = "<group>";
 		};
+		26EC7DD51B401D3C7C2125CF /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				3DC1D0487115CE63A956587E /* TrialbyFire */,
+			);
+			name = ExpoModulesProviders;
+			sourceTree = "<group>";
+		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (

@@ -6,6 +6,23 @@ export const AirStatuses = ['Aired', 'Upcoming', 'Airing'] as const;
 
 export type AirStatus = (typeof AirStatuses)[number];
 
+export type EpisodeTag = 'Merge' | 'Finale';
+
+/** The key episode marks an episode carries, for labeling it in lists and pickers */
+export function episodeTags(episode: { isMerge?: boolean; isFinale?: boolean }): EpisodeTag[] {
+  const tags: EpisodeTag[] = [];
+  if (episode.isMerge) tags.push('Merge');
+  if (episode.isFinale) tags.push('Finale');
+  return tags;
+}
+
+/** An episode as plain text, e.g. "EP 7: Title · Merge", so pickers can search the marks too */
+export function episodeLabelText(episode: {
+  episodeNumber: number; title: string; isMerge?: boolean; isFinale?: boolean;
+}): string {
+  return [`EP ${episode.episodeNumber}: ${episode.title}`, ...episodeTags(episode)].join(' · ');
+}
+
 /**
  * Calculate the current air status of an episode based on air date and runtime
  * @param airDate The episode's air date

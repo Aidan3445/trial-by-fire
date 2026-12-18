@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useLeagueData } from '~/hooks/leagues/enrich/useLeagueData';
 import { cn } from '~/lib/utils';
 import { Card, CardContent, CardHeader } from '~/components/common/card';
-import { PointsIcon } from '~/components/icons/generated';
+import PointsTotal from '~/components/shared/pointsTotal';
 import { useSecondaryPick } from '~/hooks/leagues/enrich/useSecondaryPick';
 
 export default function MakePredictions() {
@@ -49,38 +49,53 @@ export default function MakePredictions() {
   if (keyEpisodes.previousEpisode?.airStatus === 'Airing') return null;
 
   return (
-    <Card id='weekly-picks' className='p-0 pt-5 border-2 border-primary/20 w-full relative overflow-clip rounded-lg scroll-mt-4'>
+    <Card id='weekly-picks' className='p-0 pt-3 border-2 border-primary/20 w-full relative overflow-clip rounded-lg scroll-mt-4'>
       <CardHeader className='px-4!'>
-        {rules?.shauhinMode?.enabled && rules.shauhinMode.enabledBets.length > 0 &&
-          <div className='absolute top-1 right-2 text-sm italic text-muted-foreground text-right'>
-            Bet Balance: {balance}<PointsIcon className='inline align-top w-4 h-min fill-muted-foreground' />
-            {formBetTotal !== submittedBetTotal && (
-              <>
-                <br />
-                <span className={cn('text-xs rounded-sm text-muted-foreground p-0.5 bg-amber-400', {
+        <div className='flex items-start justify-between gap-x-4'>
+          {/* Card centers text by default */}
+          <div className='flex flex-col gap-1 min-w-0 pb-1 text-left'>
+            <div className='flex items-center gap-3 h-8'>
+              <span className='h-4 md:h-6 w-1 bg-primary rounded-full' />
+              <h2 className='md:text-xl font-black uppercase tracking-tight leading-none text-nowrap'>
+                {secondaryActive
+                  ? 'This Week\'s Picks'
+                  : `This Week's Prediction${predictionRuleCount > 1 ? 's' : ''}`}
+              </h2>
+            </div>
+            {/* Lined up with the heading text past its accent bar */}
+            <div className='pl-4'>
+              <h3 className='text-lg md:text-2xl lg:text-3xl font-bold leading-tight text-foreground'>
+                <span className='font-black text-primary'>EP {keyEpisodes.nextEpisode.episodeNumber}:</span> {keyEpisodes.nextEpisode.title}
+              </h3>
+              <AirStatus airDate={new Date(keyEpisodes.nextEpisode.airDate)} airStatus={keyEpisodes.nextEpisode.airStatus} />
+            </div>
+          </div>
+          {rules?.shauhinMode?.enabled && rules.shauhinMode.enabledBets.length > 0 &&
+            <div className='shrink-0 pt-1 flex flex-col items-end gap-1'>
+              <div className='flex items-center gap-1 text-sm md:text-base italic text-muted-foreground text-nowrap'>
+                Bet Balance:
+                <PointsTotal
+                  points={balance}
+                  textClassName='text-muted-foreground'
+                  borderClassName='border-muted-foreground'
+                  iconClassName='fill-muted-foreground' />
+              </div>
+              {formBetTotal !== submittedBetTotal && (
+                <div className={cn('flex items-center gap-1 text-xs italic rounded-sm px-1 py-0.5 text-nowrap text-muted-foreground bg-amber-400', {
                   'bg-red-400': pendingBalance < 0,
                   'bg-green-400': formBetTotal < submittedBetTotal
                 })}>
-                  Pending Balance: {pendingBalance}<PointsIcon className='inline mb-1 w-4 h-min fill-muted-foreground' />
-                </span>
-              </>
-            )}
-          </div>
-        }
-        <div className='flex items-center gap-3 h-8'>
-          <span className='h-4 md:h-6 w-1 bg-primary rounded-full' />
-          <h2 className='md:text-xl font-black uppercase tracking-tight leading-none text-nowrap'>
-            {secondaryActive
-              ? 'This Week\'s Picks'
-              : `This Week's Prediction${predictionRuleCount > 1 ? 's' : ''}`}
-          </h2>
+                  Pending Balance:
+                  <PointsTotal
+                    points={pendingBalance}
+                    textClassName='text-muted-foreground'
+                    borderClassName='border-muted-foreground'
+                    iconClassName='fill-muted-foreground' />
+                </div>
+              )}
+            </div>
+          }
         </div>
-        <span className='flex flex-wrap justify-center items-center gap-x-4 text-muted-foreground text-sm pb-1' >
-          <span className='text-nowrap'>
-            {keyEpisodes.nextEpisode.episodeNumber}: {keyEpisodes.nextEpisode.title}
-          </span>
-          <AirStatus airDate={new Date(keyEpisodes.nextEpisode.airDate)} airStatus={keyEpisodes.nextEpisode.airStatus} />
-        </span>
       </CardHeader>
       <CardContent className='p-0'>
         {keyEpisodes.nextEpisode.airStatus === 'Upcoming' && (

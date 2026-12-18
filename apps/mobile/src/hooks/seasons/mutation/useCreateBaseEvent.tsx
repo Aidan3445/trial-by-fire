@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Alert, Text, View } from 'react-native';
+import { Alert } from 'react-native';
 import { useEpisodes } from '~/hooks/seasons/useEpisodes';
 import { useSeasonsData } from '~/hooks/seasons/useSeasonsData';
 import { useEventOptions } from '~/hooks/seasons/enrich/useEventOptions';
@@ -16,7 +16,6 @@ import {
 } from '~/types/events';
 import { BaseEventNames, BaseEventLabels, BaseEventLabelPrefixes, NEW_TRIBE_COLOR, tribeNameTaken } from '~/lib/events';
 import { type TribeInsert } from '~/types/tribes';
-import AirStatus from '~/components/shared/episodes/airStatus';
 
 export function useCreateBaseEvent(seasonId: number | null) {
   const queryClient = useQueryClient();
@@ -127,31 +126,6 @@ export function useCreateBaseEvent(seasonId: number | null) {
       notes: setNotes,
     } as EventWithReferences;
   }, [selectedEpisode, selectedEventName, selectedReferences, setLabel, setNotes]);
-
-  // Select options
-  const episodeOptions = useMemo(() =>
-    episodes?.map((episode) => ({
-      value: episode.episodeId,
-      label: `EP ${episode.episodeNumber}: ${episode.title}`,
-      renderLabel: (context?: { inTrigger: boolean }) => (
-        <View className='flex-1'>
-          <Text className='text-foreground' numberOfLines={context?.inTrigger ? 1 : undefined}>
-            <Text className='font-bold'>EP {episode.episodeNumber}: </Text>
-            {episode.title}
-            {'  '}
-            <View style={{ transform: [{ translateY: 2 }] }}>
-              <AirStatus
-                airDate={episode.airDate}
-                airStatus={episode.airStatus}
-                showTime={false}
-                showDate={false} />
-            </View>
-          </Text>
-        </View>
-      ),
-    })) ?? [],
-    [episodes]
-  );
 
   const eventNameOptions = useMemo(() =>
     BaseEventNames.map((eventName) => ({
@@ -268,7 +242,6 @@ export function useCreateBaseEvent(seasonId: number | null) {
     tribeNames,
 
     // Options
-    episodeOptions,
     eventNameOptions,
     subtypeOptions,
     combinedReferenceOptions,

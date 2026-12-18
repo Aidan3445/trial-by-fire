@@ -5,12 +5,10 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem } from '~/components/common/form';
 import { Button } from '~/components/common/button';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '~/components/common/select';
 import {
   AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from '~/components/common/alertDialog';
-import { getContrastingColor } from '@uiw/color-convert';
 import { useEffect, useMemo, useState } from 'react';
 import { SnuffedIcon } from '~/components/icons/generated';
 import ColorRow from '~/components/shared/colorRow';
@@ -24,20 +22,12 @@ import { getRemainingActions } from '~/lib/events';
 import { Card, CardContent } from '~/components/common/card';
 import ShotInTheDark from '~/components/leagues/hub/picks/shotInTheDark/view';
 import EpisodeTracker from '~/components/leagues/hub/picks/episodeTracker/view';
+import SurvivorSelect from '~/components/leagues/hub/picks/changeSurvivor/survivorSelect';
+import { isFinallyEliminated } from '~/hooks/leagues/enrich/useSurvivorPick';
 
 const formSchema = z.object({
   castawayId: z.coerce.number({ required_error: 'Please select a castaway' }),
 });
-
-// Out for good: eliminated and not currently back in through redemption
-function isFinallyEliminated(castaway: {
-  eliminatedEpisode?: number | null;
-  redemption?: { secondEliminationEpisode: number | null }[] | null;
-}) {
-  const activeAfterRedemption =
-    castaway.redemption?.some((r) => r.secondEliminationEpisode === null) ?? false;
-  return !!castaway.eliminatedEpisode && !activeAfterRedemption;
-}
 
 export default function ChangeCastaway() {
   const queryClient = useQueryClient();
@@ -151,11 +141,6 @@ export default function ChangeCastaway() {
   }, [membersWithPicks, leagueMembers]);
 
 
-  // Fall back to data-derived picks when useEffect hasn't synced state yet
-  const selectedCastaway = availableCastaways.find(c => `${c.castawayId}` === selected)
-    ?? availableCastaways.find(c => c.castawayId === currentSurvivorPick?.castawayId)
-    ?? null;
-
   const markModalClosed = () => {
     const now = Date.now();
     setClosedAt(now);
@@ -247,66 +232,11 @@ export default function ChangeCastaway() {
                       render={() => (
                         <FormItem className='w-full'>
                           <FormControl>
-                            <Select
+                            <SurvivorSelect
+                              options={availableCastaways}
                               value={selected}
-                              onValueChange={handleSelectionChange}>
-                              <SelectTrigger className='py-0 [&>span]:line-clamp-none'>
-                                {selectedCastaway ? (
-                                  <span className='flex items-center justify-start gap-1 text-nowrap'>
-                                    {selectedCastaway.tribe &&
-                                      <ColorRow
-                                        className='w-20 justify-center leading-tight mr-1'
-                                        color={selectedCastaway.tribe.color}>
-                                        {selectedCastaway.tribe.name}
-                                      </ColorRow>
-                                    }
-                                    {selectedCastaway.fullName}
-                                  </span>
-                                ) : (
-                                  <SelectValue placeholder='Select new survivor' />
-                                )}
-                              </SelectTrigger>
-                              <SelectContent className='z-50'>
-                                <SelectGroup>
-                                  {availableCastaways.map((castaway) =>
-                                    currentSurvivorPick?.castawayId !== castaway.castawayId &&
-                                      (!!castaway.pickedBy || isFinallyEliminated(castaway))
-                                      ? (
-                                        <SelectLabel
-                                          key={castaway.castawayId}
-                                          className='cursor-not-allowed'
-                                          style={{ backgroundColor: castaway.pickedBy?.color ?? '#6b7280' }}>
-                                          <span
-                                            className='flex items-center gap-1 w-full text-nowrap'
-                                            style={{ color: getContrastingColor(castaway.pickedBy?.color ?? '#6b7280') }}>
-                                            {castaway.tribe &&
-                                              <ColorRow
-                                                className='w-20 justify-center leading-tight font-medium! tracking-normal! normal-case! text-sm'
-                                                color={castaway.tribe.color}>
-                                                {castaway.tribe.name}
-                                              </ColorRow>
-                                            }
-                                            {castaway.fullName} {castaway.pickedBy && `(${castaway.pickedBy.displayName})`}
-                                          </span>
-                                        </SelectLabel>
-                                      ) : (
-                                        <SelectItem key={castaway.fullName} value={`${castaway.castawayId}`}>
-                                          <span className='flex items-center gap-1 w-full text-nowrap'>
-                                            {castaway.tribe &&
-                                              <ColorRow
-                                                className='w-20 justify-center leading-tight'
-                                                color={castaway.tribe.color}>
-                                                {castaway.tribe.name}
-                                              </ColorRow>
-                                            }
-                                            {castaway.fullName}
-                                          </span>
-                                        </SelectItem>
-                                      ))
-                                  }
-                                </SelectGroup>
-                              </SelectContent>
-                            </Select>
+                              onValueChange={handleSelectionChange}
+                              currentPickId={currentSurvivorPick?.castawayId} />
                           </FormControl>
                         </FormItem>
                       )} />

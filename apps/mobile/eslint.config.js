@@ -28,7 +28,9 @@ export default [
         module: 'readonly',
         console: 'readonly',
         fetch: 'readonly',
-        RequestInit: 'readonly'
+        RequestInit: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly'
       }
     },
     plugins: {

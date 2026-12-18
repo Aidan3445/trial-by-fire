@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { TrendingUp } from 'lucide-react-native';
 import { useLeagueData } from '~/hooks/leagues/enrich/useLeagueData';
@@ -28,6 +29,15 @@ export default function Scoreboard({ overrideHash, maxRows, className }: Scorebo
     ? keyEpisodes.previousEpisode.episodeNumber
     : keyEpisodes?.nextEpisode?.episodeNumber ?? Infinity;
 
+  // Secondaries have no stored start, so begin at the first episode anyone has a pick.
+  // That also skips the episodes before the draft in late-start leagues.
+  const secondaryPickStart = useMemo(() => {
+    const firstPicks = Object.values(selectionTimeline?.secondaryPicks ?? {})
+      .map((picks) => Array.from(picks).findIndex((id, episode) => episode > 0 && id != null))
+      .filter((episode) => episode > 0);
+    return firstPicks.length > 0 ? Math.min(...firstPicks) : undefined;
+  }, [selectionTimeline?.secondaryPicks]);
+
   return (
     <View className={className}>
       <View className='flex-row bg-white gap-0.5 px-0.5 rounded-t-md'>
@@ -39,7 +49,7 @@ export default function Scoreboard({ overrideHash, maxRows, className }: Scorebo
           </Text>
         </View>
         <View className='w-12 -ml-2 items-center justify-center'>
-          <PointsIcon size={12} color='black' />
+          <PointsIcon allowFontScaling={false} size={12} color='black' />
         </View>
         <View className='flex-1 justify-center pl-1'>
           <Text
@@ -113,6 +123,7 @@ export default function Scoreboard({ overrideHash, maxRows, className }: Scorebo
               secondaryPick={secondaryPick}
               secondaryPickList={selectionTimeline?.secondaryPicks?.[member.memberId]?.map(
                 (id) => castaways?.find((c) => c.castawayId === id) ?? null) ?? []}
+              secondaryPickStart={secondaryPickStart}
               points={points}
               color={member.color}
               dashedAbove={!!maxRows && loggedInIndex > maxRows && member.loggedIn}

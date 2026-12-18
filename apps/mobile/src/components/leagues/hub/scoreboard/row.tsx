@@ -9,6 +9,7 @@ import SurvivalStreaks from '~/components/leagues/hub/scoreboard/popover/surviva
 import MarqueeText from '~/components/common/marquee';
 import CastawayModal from '~/components/shared/castaways/castawayModal';
 import { PlaceIcon } from '~/components/icons/generated';
+import PointsValue from '~/components/shared/pointsValue';
 import { rankBadgeColor, rankTextColor } from '~/lib/colors';
 import { FOCUS_SECONDARY_PICK_EVENT, useSecondaryPick } from '~/hooks/leagues/mutation/useSecondaryPick';
 
@@ -21,6 +22,8 @@ interface MemberRowProps {
   selectionList?: (EnrichedCastaway | null)[];
   secondaryPick?: EnrichedCastaway | null;
   secondaryPickList?: (EnrichedCastaway | null)[];
+  /** First episode secondaries were in play for this league */
+  secondaryPickStart?: number;
   points: number;
   color: string;
   overrideHash?: string;
@@ -38,6 +41,7 @@ export default function MemberRow({
   selectionList,
   secondaryPick,
   secondaryPickList,
+  secondaryPickStart,
   points,
   color,
   dashedAbove: doubleBelow,
@@ -54,9 +58,6 @@ export default function MemberRow({
   const isSecondaryPickEliminated =
     secondaryPick?.eliminatedEpisode &&
     !secondaryPick?.redemption?.some(r => r.secondEliminationEpisode === null);
-
-  const wholePoints = Math.floor(points);
-  const isHalfPoint = points - wholePoints > 0;
 
   return (
     <View
@@ -78,25 +79,11 @@ export default function MemberRow({
         </Text>
       </View>
       <View className='w-12 ml-0.5 items-center justify-start flex-row'>
-        <Text
-          allowFontScaling={false}
-          className='text-center font-black tracking-tightest text-primary'>
-          {wholePoints}
-        </Text>
-        {isHalfPoint && (
-          <View className='scale-50'>
-            <Text
-              allowFontScaling={false}
-              className='text-center font-black tracking-tighter text-primary border-b-2 border-primary'>
-              1
-            </Text>
-            <Text
-              allowFontScaling={false}
-              className='text-center font-black tracking-tighter text-primary'>
-              2
-            </Text>
-          </View>
-        )}
+        <PointsValue
+          points={points}
+          className='text-center font-black tracking-tightest text-primary'
+          fractionClassName='font-black tracking-tighter text-primary border-primary'
+          fractionWrapperClassName='scale-50' />
       </View>
       <ColorRow color={color} donor={member.donor} loggedIn={member.loggedIn} className='flex-1 items-center -ml-1 mr-1'>
         <MarqueeText
@@ -153,7 +140,8 @@ export default function MemberRow({
             shotInTheDarkStatus={shotInTheDarkStatus}
             survivalCap={leagueSettings.survivalCap}
             selectionList={selectionList}
-            secondaryPickList={secondaryPickList} />
+            secondaryPickList={secondaryPickList}
+            secondaryPickStart={secondaryPickStart} />
         </View>
       )}
     </View>

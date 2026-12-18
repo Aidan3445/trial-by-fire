@@ -11,7 +11,11 @@ import AirStatus from '~/components/shared/episodes/airStatus';
 import { type EnrichedCastaway } from '~/types/castaways';
 import { type Prediction } from '~/types/events';
 import { PointsIcon } from '~/components/icons/generated';
+import PointsValue from '~/components/shared/pointsValue';
 import { useSecondaryPick } from '~/hooks/leagues/mutation/useSecondaryPick';
+
+// px-3 on the header
+const HEADER_PADDING_X = 12;
 
 export interface MakePredictionsProps {
   predictionRuleCount?: number;
@@ -89,8 +93,14 @@ export default function MakePredictions() {
               <Text
                 allowFontScaling={false}
                 className='text-sm italic text-muted-foreground'>
-                Bet Balance: {balance}
+                Bet Balance:{' '}
               </Text>
+              <PointsValue
+                points={balance}
+                className='text-sm italic text-muted-foreground'
+                fractionClassName='text-[7px] leading-[8px] text-muted-foreground border-muted-foreground'
+                fractionWrapperClassName='ml-px'
+                dividerClassName='border-b' />
               <PointsIcon size={11} color={colors.secondary} />
             </View>
             {formBetTotal !== submittedBetTotal && (
@@ -103,8 +113,14 @@ export default function MakePredictions() {
                 <Text
                   allowFontScaling={false}
                   className='text-sm text-primary italic'>
-                  Pending: {pendingBalance}
+                  Pending:{' '}
                 </Text>
+                <PointsValue
+                  points={pendingBalance}
+                  className='text-sm text-primary italic'
+                  fractionClassName='text-[7px] leading-[8px] text-primary border-primary'
+                  fractionWrapperClassName='ml-px'
+                  dividerClassName='border-b' />
                 <PointsIcon size={11} color={colors.primary} />
               </View>
             )}
@@ -121,14 +137,26 @@ export default function MakePredictions() {
           </Text>
         </View>
 
-        {/* Episode Info */}
-        <MarqueeText
-          text={`${keyEpisodes.nextEpisode.episodeNumber}: ${keyEpisodes.nextEpisode.title}`}
-          className='text-base text-muted-foreground'>
-          <AirStatus
-            airDate={new Date(keyEpisodes.nextEpisode.airDate)}
-            airStatus={keyEpisodes.nextEpisode.airStatus} />
-        </MarqueeText>
+        {/* Episode Info, lined up with the title text past its accent bar */}
+        <View className='pl-3'>
+          {/* Runs past the header padding so the marquee reaches the card edge,
+              and scrolls once the title's end would land in that padding */}
+          <View className='flex-row items-center gap-1 -mr-3'>
+            <Text className='text-lg leading-6 font-black text-primary'>
+              EP {keyEpisodes.nextEpisode.episodeNumber}:
+            </Text>
+            <MarqueeText
+              text={keyEpisodes.nextEpisode.title}
+              className='text-lg leading-6 font-bold text-foreground'
+              containerClassName='flex-1 w-auto'
+              marqueeThreshold={-HEADER_PADDING_X} />
+          </View>
+          <View className='self-start'>
+            <AirStatus
+              airDate={new Date(keyEpisodes.nextEpisode.airDate)}
+              airStatus={keyEpisodes.nextEpisode.airStatus} />
+          </View>
+        </View>
       </View>
 
       {/* Prediction Cards */}

@@ -6,6 +6,7 @@ import { leagueSchema } from '~/server/db/schema/leagues';
 import { leagueMemberSchema } from '~/server/db/schema/leagueMembers';
 import { sendPushToUsers } from '~/services/notifications/push';
 import { type Episode } from '~/types/episodes';
+import { LIVE_SCORING_OPTIN_CATEGORY } from '~/types/notifications';
 import endFinishedSeasons from '~/services/seasons/mutation/endSeason';
 import { getUsersNeedingReminders } from '~/services/users/query/usersNeedingReminders';
 
@@ -176,6 +177,7 @@ export async function sendEpisodeStartingNotifications(scheduled: Episode) {
       body: `Episode ${episode.episodeNumber} - ${episode.title} is starting. Tap to enable live scoring updates.`,
       data: { type: 'live_scoring_optin', episodeId: episode.episodeId },
       collapseId: `episode-${episode.episodeId}`,
+      categoryId: LIVE_SCORING_OPTIN_CATEGORY,
     },
     'episodeUpdates',
   );

@@ -16,6 +16,8 @@ interface SurvivalStreaksProps {
   isLoggedIn?: boolean;
   selectionList?: (EnrichedCastaway | null)[];
   secondaryPickList?: (EnrichedCastaway | null)[];
+  /** First episode secondaries were in play; earlier episodes are left out */
+  secondaryPickStart?: number;
 }
 
 export default function SurvivalStreaks({
@@ -26,6 +28,7 @@ export default function SurvivalStreaks({
   isLoggedIn = false,
   selectionList,
   secondaryPickList,
+  secondaryPickStart,
 }: SurvivalStreaksProps) {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -33,6 +36,12 @@ export default function SurvivalStreaks({
   const isSaved =
     shotInTheDarkStatus?.status === 'saved' &&
     shotInTheDarkStatus.episodeNumber === eliminatedEpisode;
+
+  const secondaryTimeline = useMemo(() => {
+    if (secondaryPickStart === undefined) return [];
+    return Array.from(secondaryPickList ?? [], (castaway, episode) => ({ castaway, episode }))
+      .filter(({ episode }) => episode >= secondaryPickStart);
+  }, [secondaryPickList, secondaryPickStart]);
 
   const condensedTimeline = useMemo(() => (selectionList ?? [])
     .reduce((acc, castaway, index) => {
@@ -169,13 +178,13 @@ export default function SurvivalStreaks({
           )}
 
           {/* Selection History & Secondaries - Scrollable Section */}
-          {(condensedTimeline.length > 0 || !!secondaryPickList?.slice(1)?.length) && (
+          {(condensedTimeline.length > 0 || secondaryTimeline.length > 0) && (
             <>
               <View className='h-px bg-primary/20' />
               <ScrollView
                 nestedScrollEnabled
-                className='max-h-72 py-2'
-                contentContainerStyle={{ gap: 12, paddingHorizontal: 4 }}>
+                className='max-h-72'
+                contentContainerStyle={{ gap: 12, paddingHorizontal: 4, paddingVertical: 8 }}>
                 {/* Selection History */}
                 {condensedTimeline.length > 0 && (
                   <View>
@@ -206,15 +215,15 @@ export default function SurvivalStreaks({
                 )}
 
                 {/* Secondary Pick History */}
-                {!!secondaryPickList?.slice(1)?.length && (
+                {secondaryTimeline.length > 0 && (
                   <View>
                     <View className='h-px bg-primary/20 mb-1' />
                     <Text className='text-sm font-semibold uppercase tracking-wide text-center text-foreground mb-1'>
                       Secondaries
                     </Text>
                     <View className='gap-1'>
-                      {secondaryPickList.slice(1).map((castaway, index) => (
-                        <View key={index} className='flex-row items-center gap-1'>
+                      {secondaryTimeline.map(({ castaway, episode }) => (
+                        <View key={episode} className='flex-row items-center gap-1'>
                           <ColorRow
                             className='px-2 justify-center font-medium text-sm w-3/5'
                             color={castaway?.tribe?.color ?? '#AAAAAA'}>
@@ -224,7 +233,7 @@ export default function SurvivalStreaks({
                           </ColorRow>
                           <View className='flex-row gap-1 items-center flex-1'>
                             <MoveRight size={16} color={colors.foreground} />
-                            <Text className='font-medium text-sm text-foreground'>{index + 1}</Text>
+                            <Text className='font-medium text-sm text-foreground'>{episode}</Text>
                           </View>
                         </View>
                       ))}
