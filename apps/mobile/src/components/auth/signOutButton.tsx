@@ -25,14 +25,24 @@ export default function SignOutButton() {
         onPress: () => {
           void (async () => {
             setIsSigningOut(true);
+            // Cleanup is best-effort: an expired token or no network must not stop the sign-out
             try {
               await unregisterPushToken(deleteData);
+            } catch (err) {
+              console.warn('Could not unregister push token:', err);
+            }
+            try {
               queryClient.clear();
               await AsyncStorage.clear();
+            } catch (err) {
+              console.warn('Could not clear local data:', err);
+            }
+            try {
               await signOut();
               router.replace('/(auth)/sign-in');
             } catch (err) {
-              console.error(JSON.stringify(err, null, 2));
+              // Errors stringify to {}, so log the error itself
+              console.error('Sign out failed:', err);
               Alert.alert('Error', 'Failed to sign out');
             } finally {
               setIsSigningOut(false);

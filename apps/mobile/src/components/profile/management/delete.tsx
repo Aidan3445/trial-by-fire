@@ -22,8 +22,13 @@ export default function DeleteAccountButton() {
   const handleDelete = () => {
     void (async () => {
       setIsDeleting(true);
+      // Best-effort: a failed push token cleanup must not block deleting the account
       try {
         await unregisterPushToken(deleteData);
+      } catch (err) {
+        console.warn('Could not unregister push token:', err);
+      }
+      try {
         await user?.delete();
         queryClient.clear();
         await AsyncStorage.clear();

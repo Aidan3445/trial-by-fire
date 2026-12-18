@@ -80,7 +80,7 @@ export function GoogleAuth({ type }: GoogleAuthProps) {
         setUsernameOpen(true);
       }
     } catch (err) {
-      console.error(JSON.stringify(err, null, 2));
+      console.error('Google sign-in failed:', err);
     }
   }, [startSSOFlow, finalize]);
 
