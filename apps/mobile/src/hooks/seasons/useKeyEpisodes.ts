@@ -110,7 +110,6 @@ export function useKeyEpisodesBySeason(seasonIds: number[]) {
 function determineEpisodeRefreshConfig(keyEpisodes: KeyEpisodes | undefined) {
   // Outside the air window the cache is persisted and trusted for hours; in dev keep it short so
   // server-side DEV_FAKE_AIRING changes show up after a relaunch instead of hours later
-  // eslint-disable-next-line no-undef
   const idleStaleTime = __DEV__ ? 60 * 1000 : 2 * 60 * 60 * 1000;
   const quiet = {
     staleTime: idleStaleTime,

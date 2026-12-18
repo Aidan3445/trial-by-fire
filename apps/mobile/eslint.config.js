@@ -42,6 +42,10 @@ export default [
       'no-relative-import-paths': noRelativeImportPaths
     },
     rules: {
+      // TypeScript already reports undefined identifiers (TS2304) and knows the
+      // React Native / Expo globals; no-undef doesn't, so it only gives false positives.
+      // https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
+      'no-undef': 'off',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'react/jsx-indent': ['error', 2],
@@ -79,7 +83,7 @@ export default [
   },
   // Configuration for JavaScript config files
   {
-    files: ['babel.config.js', 'metro.config.js', 'tailwind.config.js', 'prettier.config.js'],
+    files: ['*.cjs', 'plugins/**/*.cjs'],
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'commonjs',

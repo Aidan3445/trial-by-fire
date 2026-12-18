@@ -26,19 +26,19 @@ module.exports = {
         'neutral': '#4b5563',
       },
       padding: {
-        '18': '4.5rem',
-        '22': '5.5rem',
-        '26': '6.5rem',
-        '30': '7.5rem',
+        18: '4.5rem',
+        22: '5.5rem',
+        26: '6.5rem',
+        30: '7.5rem',
       },
       letterSpacing: {
-        'tightest': '-1px',
+        tightest: '-1px',
       },
       animation: {
-        "fade-in": 'fade-in 0.25s ease-in forwards',
+        'fade-in': 'fade-in 0.25s ease-in forwards',
       },
       keyframes: {
-        "fade-in": {
+        'fade-in': {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },

@@ -32,12 +32,10 @@ export function useSeasonSurvey(season?: Season, league?: League) {
     if (sinceFinale < 0 || sinceFinale > SURVEY_RECENT_FINALE_MS) return;
 
     const key = `${SHOWN_KEY_PREFIX}${seasonId}`;
-    // eslint-disable-next-line no-undef
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
     void (async () => {
       if (await AsyncStorage.getItem(key) || cancelled) return;
-      // eslint-disable-next-line no-undef
       timer = setTimeout(() => {
         void (async () => {
           try {
@@ -61,7 +59,6 @@ export function useSeasonSurvey(season?: Season, league?: League) {
     })();
     return () => {
       cancelled = true;
-      // eslint-disable-next-line no-undef
       clearTimeout(timer);
     };
   }, [eligible, seasonId, seasonName, finaleTime, askSurvey]);

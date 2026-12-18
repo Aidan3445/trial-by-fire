@@ -16,13 +16,11 @@ export default function Clock({ endDate, replacedBy }: ClockProps) {
 
       setTimer(endDate.getTime() - Date.now());
 
-      // eslint-disable-next-line no-undef
       const interval = setInterval(() => {
         setTimer(endDate.getTime() - Date.now());
       }, 1000);
 
       return () => {
-        // eslint-disable-next-line no-undef
         clearInterval(interval);
       };
     }, [endDate])

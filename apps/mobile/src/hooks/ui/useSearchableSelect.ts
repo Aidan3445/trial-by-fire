@@ -22,7 +22,6 @@ export function useSearchableSelect<T extends string | number>(
 
   const closeModal = useCallback(() => {
     setIsVisible(false);
-    // eslint-disable-next-line no-undef
     setTimeout(() => {
       // Delay clearing search text to allow modal close animation to finish
       setSearchText('');

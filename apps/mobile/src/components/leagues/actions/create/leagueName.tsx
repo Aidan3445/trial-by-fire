@@ -19,11 +19,9 @@ export default function LeagueName<T extends FieldValues>({ control, onSubmitEdi
   const [placeholder, setPlaceholder] = useState(0);
 
   useEffect(() => {
-    // eslint-disable-next-line no-undef
     const interval = setInterval(() => {
       setPlaceholder((prev) => (prev + 1) % placeholderOptions.length);
     }, 2000);
-    // eslint-disable-next-line no-undef
     return () => clearInterval(interval);
   }, []);
 

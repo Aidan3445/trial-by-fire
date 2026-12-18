@@ -37,7 +37,6 @@ export function useSurveyAnswers(seasonId: number | null) {
   const choicesRef = useRef(choices);
   const textRef = useRef(text);
   const savedText = useRef(EMPTY_SAVED);
-  // eslint-disable-next-line no-undef
   const timers = useRef<Partial<Record<TextField, ReturnType<typeof setTimeout>>>>({});
   // Saves run one at a time, so a quick change of mind can't land before the first pick
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -54,7 +53,6 @@ export function useSurveyAnswers(seasonId: number | null) {
   }, []);
 
   const saveText = useCallback((field: TextField) => {
-    // eslint-disable-next-line no-undef
     clearTimeout(timers.current[field]);
     delete timers.current[field];
     const trimmed = textRef.current[field].trim();
@@ -75,9 +73,7 @@ export function useSurveyAnswers(seasonId: number | null) {
     textRef.current = { ...textRef.current, [field]: value };
     setTextState(textRef.current);
     if (field === 'email' && (!value.trim() || isValidEmail(value))) setEmailError(null);
-    // eslint-disable-next-line no-undef
     clearTimeout(timers.current[field]);
-    // eslint-disable-next-line no-undef
     timers.current[field] = setTimeout(() => saveText(field), TEXT_SAVE_DELAY_MS);
   }, [saveText]);
 
@@ -95,7 +91,6 @@ export function useSurveyAnswers(seasonId: number | null) {
   }, [saveText]);
 
   const reset = useCallback(() => {
-    // eslint-disable-next-line no-undef
     Object.values(timers.current).forEach((timer) => clearTimeout(timer));
     timers.current = {};
     choicesRef.current = EMPTY_CHOICES;

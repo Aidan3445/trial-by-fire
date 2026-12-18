@@ -27,7 +27,6 @@ export default function InviteLink() {
     await Clipboard.setStringAsync(link);
     setHasCopied(true);
     Alert.alert('Success', 'Link copied to clipboard');
-    // eslint-disable-next-line no-undef
     setTimeout(() => setHasCopied(false), 2000);
   };
 

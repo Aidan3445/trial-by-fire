@@ -70,7 +70,6 @@ export default function ActiveLeague({ league, memberCount, maxMembers }: Active
         className='stroke-green-600 relative bg-primary/5 border-2 border-primary/20 rounded-lg p-1 active:bg-primary/10'
         onPress={() => {
           router.replace('/leagues');
-          // eslint-disable-next-line no-undef
           setTimeout(() => {
             router.navigate({ pathname: '/leagues/[hash]', params: { hash: league.hash } });
           }, 100);

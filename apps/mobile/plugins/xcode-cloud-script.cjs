@@ -4,7 +4,6 @@ const path = require('path');
 
 
 function withXcodeCloudScript(config) {
-  // eslint-disable-next-line no-undef
   const script = fs.readFileSync(path.join(__dirname, '../scripts/ci_post_clone.sh'), 'utf8');
   return withDangerousMod(config, [
     'ios',

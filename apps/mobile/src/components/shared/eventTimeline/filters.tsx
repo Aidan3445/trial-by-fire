@@ -108,13 +108,11 @@ export default function TimelineFilters({
     // No upcoming status changes, no need to poll
     if (pollingInterval === null) return;
 
-    // eslint-disable-next-line no-undef
     const timeoutId = setTimeout(() => {
       // Trigger re-render by updating state, which will recalculate the next interval
       setPollingTick((prev) => prev + 1);
     }, pollingInterval);
 
-    // eslint-disable-next-line no-undef
     return () => clearTimeout(timeoutId);
   }, [episodes, pollingTick]);
 
