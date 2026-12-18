@@ -1,6 +1,5 @@
 import { Stack } from 'expo-router';
 import QueryClientContextProvider from '~/context/reactQueryContext';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'react-native';
 import { useEffect, useRef } from 'react';
 import { registerPushToken } from '~/lib/notifications';
@@ -62,7 +61,7 @@ function FirstLoginManager() {
 
 export default function ProtectedLayout() {
   return (
-    <GestureHandlerRootView>
+    <>
       <StatusBar barStyle='dark-content' />
       <QueryClientContextProvider>
         <NotificationManager />
@@ -81,6 +80,6 @@ export default function ProtectedLayout() {
           </Stack>
         </DonationProvider>
       </QueryClientContextProvider>
-    </GestureHandlerRootView>
+    </>
   );
 }
